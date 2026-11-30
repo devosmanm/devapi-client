@@ -1,0 +1,522 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens for DevAPI Studio (see docs/UIdesign.md, section 19).
+ * Components use the semantic utilities generated from these tokens (bg-brand-600,
+ * text-fg-muted, border-line, ...) and the shared classes below. Do not put raw hex
+ * values in feature components.
+ */
+@theme {
+  /* Brand: monochrome indigo. 600 is the canonical brand color. */
+  --color-brand-950: #20204f;
+  --color-brand-900: #29296b;
+  --color-brand-800: #3f3fb8;
+  --color-brand-700: #5252d9;
+  --color-brand-600: #6767f3;
+  --color-brand-500: #7a7af6;
+  --color-brand-400: #9696f8;
+  --color-brand-300: #b4b4fa;
+  --color-brand-200: #d0d0fc;
+  --color-brand-100: #e7e7fe;
+  --color-brand-50: #f5f5ff;
+
+  /* Neutrals carry most of the interface. */
+  --color-neutral-950: #171923;
+  --color-neutral-900: #202331;
+  --color-neutral-800: #343849;
+  --color-neutral-700: #4b5063;
+  --color-neutral-600: #626879;
+  --color-neutral-500: #7b8192;
+  --color-neutral-400: #a1a6b3;
+  --color-neutral-300: #d0d3dc;
+  --color-neutral-200: #e2e4eb;
+  --color-neutral-100: #eff0f5;
+  --color-neutral-50: #f7f8fc;
+
+  /* Semantic roles (text, borders, surfaces). */
+  --color-fg: #202331;
+  --color-fg-secondary: #626879;
+  --color-fg-muted: #6b7183; /* Neutral 500, nudged darker so small text keeps AA contrast */
+  --color-line: #e2e4eb;
+  --color-line-strong: #d0d3dc;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f7f8fc;
+  --color-surface-muted: #eff0f5;
+
+  /* Semantic status colors. Never replaced by indigo. */
+  --color-success: #15803d;
+  --color-success-soft: #dcfce7;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-info: #1d4ed8;
+  --color-info-soft: #dbeafe;
+
+  /* HTTP method colors, in the spirit of Postman. All reach 4.5:1 on white, and the method is
+     always written out, so colour is never the only signal. */
+  --color-method-get: #047857;
+  --color-method-post: #b45309;
+  --color-method-put: #0b66c3;
+  --color-method-patch: #9333ea;
+  --color-method-delete: #b91c1c;
+  --color-method-head: #0f766e;
+  --color-method-options: #be185d;
+
+  /* Solid brand fills (buttons, avatar): their hover and pressed shades stay dark in both themes,
+     because the text on them is white. */
+  --color-brand-solid-hover: #5252d9;
+  --color-brand-solid-active: #3f3fb8;
+
+  /* JSON colouring in response bodies and documentation examples. Each reaches 4.5:1 on the code
+     background in its theme. */
+  --color-code-key: #3f3fb8;
+  --color-code-string: #15803d;
+  --color-code-number: #0369a1;
+  --color-code-boolean: #9333ea;
+  --color-code-null: #be185d;
+  --color-code-brace: #4b5063;
+  --color-code-punct: #6b7183;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 5%);
+  --shadow-md: 0 4px 12px rgb(16 24 40 / 8%);
+
+  /* No font packages are installed; the named fonts apply when present, else the fallbacks. */
+  --font-sans:
+    'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  --font-mono:
+    'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+:root {
+  color-scheme: light;
+  --focus-ring: 0 0 0 3px rgb(103 103 243 / 24%);
+
+  /* Colours of the inline messages and the solid danger button. */
+  --notice-danger-border: #fca5a5;
+  --notice-danger-ink: #7f1d1d;
+  --notice-warning-border: #fcd34d;
+  --notice-warning-ink: #78350f;
+  --notice-info-border: #93c5fd;
+  --notice-info-ink: #1e3a8a;
+  --solid-danger: #b91c1c;
+  --solid-danger-hover: #991b1b;
+}
+
+/*
+ * Dark theme (docs/design.md section 19.12). Chosen in the header or in Settings, remembered in
+ * this browser, and set on <html data-theme="dark"> before the page is drawn. It only remaps the
+ * tokens above, so no component needs its own dark styles. It is not the light palette inverted
+ * as a whole: the brand 600 stays the interactive colour, and the light brand shades become the
+ * readable text colours on dark surfaces.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --focus-ring: 0 0 0 3px rgb(122 122 246 / 40%);
+
+  --color-brand-950: #ececfe;
+  --color-brand-900: #d8d8fd;
+  --color-brand-800: #c0c0fc;
+  --color-brand-700: #a8a8fb;
+  --color-brand-600: #6767f3;
+  --color-brand-500: #7a7af6;
+  --color-brand-400: #7f7ff0;
+  --color-brand-300: #4a4ab5;
+  --color-brand-200: #33337a;
+  --color-brand-100: #26265a;
+  --color-brand-50: #1d1d42;
+
+  --color-neutral-950: #f7f8fc;
+  --color-neutral-900: #eceef4;
+  --color-neutral-800: #dcdfe7;
+  --color-neutral-700: #c3c7d3;
+  --color-neutral-600: #a9aebd;
+  --color-neutral-500: #8d93a4;
+  --color-neutral-400: #7a8092;
+  --color-neutral-300: #3d4257;
+  --color-neutral-200: #2c3041;
+  --color-neutral-100: #202331;
+  --color-neutral-50: #171923;
+
+  --color-fg: #eceef4;
+  --color-fg-secondary: #a9aebd;
+  --color-fg-muted: #9aa0b1;
+  --color-line: #2c3041;
+  --color-line-strong: #3d4257;
+  --color-surface: #1b1e2b;
+  --color-surface-subtle: #14161f;
+  --color-surface-muted: #262a3a;
+
+  --color-success: #4ade80;
+  --color-success-soft: #12301f;
+  --color-warning: #fbbf24;
+  --color-warning-soft: #35290d;
+  --color-danger: #f87171;
+  --color-danger-soft: #3a1717;
+  --color-info: #60a5fa;
+  --color-info-soft: #14264a;
+
+  --color-method-get: #34d399;
+  --color-method-post: #fbbf24;
+  --color-method-put: #60a5fa;
+  --color-method-patch: #c084fc;
+  --color-method-delete: #f87171;
+  --color-method-head: #2dd4bf;
+  --color-method-options: #f472b6;
+
+  --color-code-key: #a5a5fb;
+  --color-code-string: #7ee2a0;
+  --color-code-number: #7dd3fc;
+  --color-code-boolean: #d8b4fe;
+  --color-code-null: #f9a8d4;
+  --color-code-brace: #c3c7d3;
+  --color-code-punct: #8b92a5;
+
+  --notice-danger-border: #7f2a2a;
+  --notice-danger-ink: #fecaca;
+  --notice-warning-border: #6b4f12;
+  --notice-warning-ink: #fde68a;
+  --notice-info-border: #24407a;
+  --notice-info-ink: #bfdbfe;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 45%);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Slim scrollbars for every scrolling area: 6px wide, no arrow buttons, no track, and a small
+     rounded thumb in the brand colour (never shorter than 50px, so it is easy to grab). The
+     standard scrollbar-width and scrollbar-color are NOT set for Chrome and Edge, because setting
+     them switches off the styling below; Firefox, which does not know it, gets the standard ones. */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-brand-400);
+    border-radius: 9999px;
+    min-height: 50px;
+    min-width: 50px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-brand-600);
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-brand-400) transparent;
+    }
+  }
+
+  body {
+    background-color: var(--color-surface-subtle);
+    color: var(--color-fg);
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* One visible focus indicator for everything that can be focused by keyboard. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background-color: var(--color-surface-muted);
+    border-radius: var(--radius-sm);
+    padding: 0.1em 0.35em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+
+    /* A looping animation cannot be shortened to nothing, so it is switched off instead. */
+    .animate-spin,
+    .animate-pulse {
+      animation: none !important;
+    }
+  }
+}
+
+/* Shared building blocks, so every screen gets the same buttons, fields and messages. */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-size: 0.9286rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease,
+      box-shadow 120ms ease;
+  }
+  .btn:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+    border-color: var(--color-brand-600);
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    background-color: var(--color-surface-muted);
+    border-color: var(--color-line);
+    color: var(--color-neutral-400);
+    box-shadow: none;
+  }
+  .btn-sm {
+    min-height: 1.75rem;
+    padding: 0 0.625rem;
+    font-size: 0.857rem;
+    border-radius: var(--radius-sm);
+  }
+  .btn-primary {
+    background-color: var(--color-brand-600);
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--color-brand-solid-hover);
+  }
+  .btn-primary:active:not(:disabled) {
+    background-color: var(--color-brand-solid-active);
+  }
+  .btn-secondary {
+    background-color: var(--color-surface);
+    border-color: var(--color-line-strong);
+    color: var(--color-neutral-800);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--color-surface-muted);
+    border-color: var(--color-neutral-400);
+  }
+  .btn-danger {
+    background-color: var(--solid-danger);
+    color: #fff;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background-color: var(--solid-danger-hover);
+  }
+  .btn-danger-outline {
+    background-color: var(--color-surface);
+    border-color: var(--notice-danger-border);
+    color: var(--color-danger);
+  }
+  .btn-danger-outline:hover:not(:disabled) {
+    background-color: var(--color-danger-soft);
+  }
+  .btn-ghost {
+    background-color: transparent;
+    color: var(--color-neutral-700);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background-color: var(--color-surface-muted);
+  }
+
+  .field-label {
+    display: block;
+    font-size: 0.857rem;
+    font-weight: 500;
+    color: var(--color-neutral-800);
+  }
+  .field-hint {
+    font-size: 0.857rem;
+    color: var(--color-fg-muted);
+  }
+
+  .input {
+    display: block;
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0.4375rem 0.75rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-md);
+    color: var(--color-fg);
+    transition:
+      border-color 120ms ease,
+      box-shadow 120ms ease;
+  }
+  .input::placeholder {
+    color: var(--color-neutral-400);
+  }
+  .input:hover:not(:disabled) {
+    border-color: var(--color-neutral-400);
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--color-brand-600);
+    box-shadow: var(--focus-ring);
+  }
+  .input[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+  .input[aria-invalid='true']:focus {
+    box-shadow: 0 0 0 3px rgb(185 28 28 / 20%);
+  }
+  .input:disabled {
+    background-color: var(--color-surface-muted);
+    color: var(--color-fg-muted);
+    cursor: not-allowed;
+  }
+  /* The request name: a compact title that looks like text until it is hovered or focused. */
+  .input-title {
+    min-height: 0;
+    padding: 0.25rem 0.5rem;
+    background-color: transparent;
+    border-color: transparent;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .input-title:hover:not(:disabled) {
+    border-color: var(--color-line-strong);
+  }
+  .input-title:focus {
+    background-color: var(--color-surface);
+    box-shadow: 0 0 0 2px rgb(103 103 243 / 16%);
+  }
+  .input-title[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+  .input-title[aria-invalid='true']:focus {
+    box-shadow: 0 0 0 2px rgb(185 28 28 / 12%);
+  }
+  .input-sm {
+    min-height: 1.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+  }
+  .input-mono {
+    font-family: var(--font-mono);
+    font-size: 0.929rem;
+  }
+
+  .link {
+    color: var(--color-brand-700);
+    text-decoration: none;
+  }
+  .link:hover {
+    text-decoration: underline;
+  }
+
+  .card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Inline messages. Always carry text, so color is never the only cue. */
+  .notice {
+    border: 1px solid;
+    border-radius: var(--radius-md);
+    padding: 0.625rem 0.875rem;
+    font-size: 0.9286rem;
+  }
+  .notice-danger {
+    background-color: var(--color-danger-soft);
+    border-color: var(--notice-danger-border);
+    color: var(--notice-danger-ink);
+  }
+  .notice-warning {
+    background-color: var(--color-warning-soft);
+    border-color: var(--notice-warning-border);
+    color: var(--notice-warning-ink);
+  }
+  .notice-info {
+    background-color: var(--color-info-soft);
+    border-color: var(--notice-info-border);
+    color: var(--notice-info-ink);
+  }
+
+  /* Method label shown in the sidebar tree and the request bar. */
+  .method-badge {
+    display: inline-block;
+    min-width: 3.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.7857rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--color-neutral-700);
+  }
+  /* In the sidebar tree the method is a smaller label than the request name (colour comes from the method). */
+  .method-badge-subtle {
+    min-width: 2.75rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+  /* One colour per method: labels, the method selector in the request bar, and its menu entries. */
+  .method-badge[data-method='GET'],
+  select[data-method='GET'],
+  option[data-method='GET'] {
+    color: var(--color-method-get);
+  }
+  .method-badge[data-method='POST'],
+  select[data-method='POST'],
+  option[data-method='POST'] {
+    color: var(--color-method-post);
+  }
+  .method-badge[data-method='PUT'],
+  select[data-method='PUT'],
+  option[data-method='PUT'] {
+    color: var(--color-method-put);
+  }
+  .method-badge[data-method='PATCH'],
+  select[data-method='PATCH'],
+  option[data-method='PATCH'] {
+    color: var(--color-method-patch);
+  }
+  .method-badge[data-method='DELETE'],
+  select[data-method='DELETE'],
+  option[data-method='DELETE'] {
+    color: var(--color-method-delete);
+  }
+  .method-badge[data-method='HEAD'],
+  select[data-method='HEAD'],
+  option[data-method='HEAD'] {
+    color: var(--color-method-head);
+  }
+  .method-badge[data-method='OPTIONS'],
+  select[data-method='OPTIONS'],
+  option[data-method='OPTIONS'] {
+    color: var(--color-method-options);
+  }
+}

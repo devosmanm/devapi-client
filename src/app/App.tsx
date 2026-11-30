@@ -1,0 +1,48 @@
+import type { RouteObject } from 'react-router-dom';
+import { AuthForm, RedirectIfSignedIn, RequireAuth } from '../features/auth';
+import { CollectionPage, FolderPage } from '../features/collections';
+import { documentationRoutes } from '../features/documentation';
+import { EnvironmentEditorPage, EnvironmentsPage } from '../features/environments';
+import { HistoryPage } from '../features/history';
+import { NewRequestRoute } from '../features/requests';
+import { AppShell } from './AppShell';
+import { DashboardPage } from './DashboardPage';
+import { NotFoundPage } from './NotFoundPage';
+import { SettingsPage } from './SettingsPage';
+
+/**
+ * Route table. It is plain data so the real app (browser router) and the tests (in-memory
+ * router) share it. A "data router" is required for the unsaved-changes navigation prompt.
+ */
+export const appRoutes: RouteObject[] = [
+  {
+    element: <RedirectIfSignedIn />,
+    children: [
+      { path: '/login', element: <AuthForm mode="login" /> },
+      { path: '/register', element: <AuthForm mode="register" /> },
+    ],
+  },
+  {
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <AppShell />,
+        children: [
+          { index: true, element: <DashboardPage /> },
+          { path: 'collections/:collectionId', element: <CollectionPage /> },
+          { path: 'folders/:folderId', element: <FolderPage /> },
+          // Request tabs are shown by the editor area in the app shell, which reads the address.
+          { path: 'requests/new', element: <NewRequestRoute /> },
+          { path: 'requests/draft/:tabKey', element: null },
+          { path: 'requests/:requestId', element: null },
+          { path: 'history', element: <HistoryPage /> },
+          { path: 'settings', element: <SettingsPage /> },
+          ...documentationRoutes,
+          { path: 'environments', element: <EnvironmentsPage /> },
+          { path: 'environments/:environmentId', element: <EnvironmentEditorPage /> },
+        ],
+      },
+    ],
+  },
+  { path: '*', element: <NotFoundPage /> },
+];
