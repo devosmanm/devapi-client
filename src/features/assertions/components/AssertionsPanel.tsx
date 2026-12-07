@@ -26,6 +26,7 @@ import {
   type AssertionType,
   type TestRun,
 } from '../types';
+import { HEADER_NAME_MAX, JSON_PATH_MAX } from '../../../lib/limits';
 
 const RESULT_STYLE: Record<AssertionResult['status'], { label: string; className: string }> = {
   passed: { label: 'Passed', className: 'bg-success-soft text-success' },
@@ -277,6 +278,7 @@ function AssertionRow({
             value={row.target}
             onChange={(e) => onChange({ target: e.target.value })}
             aria-label={`Assertion ${number} ${targetLabel}`}
+            maxLength={row.type === 'jsonPath' ? JSON_PATH_MAX : HEADER_NAME_MAX}
             aria-invalid={Boolean(targetError)}
             placeholder={row.type === 'jsonPath' ? '$.data.id' : 'Content-Type'}
             spellCheck={false}
@@ -331,6 +333,7 @@ function AssertionRow({
               onChange={(e) => onChange({ expected: e.target.value })}
               aria-label={`Assertion ${number} value`}
               aria-invalid={Boolean(expectedError)}
+              maxLength={row.type === 'status' ? 3 : row.type === 'duration' ? 6 : undefined}
               inputMode={
                 row.type === 'status' ||
                 row.type === 'duration' ||

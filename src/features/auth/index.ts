@@ -1,6 +1,10 @@
 export { AuthForm } from './components/AuthForm';
 export { ChangePasswordForm } from './components/ChangePasswordForm';
 export { WorkspaceNameForm } from './components/WorkspaceNameForm';
+export { DeleteAccountSection } from './components/DeleteAccountSection';
+export { TwoStepSection } from './components/TwoStepSection';
+export { EmailConfirmationBanner, ResendConfirmation } from './components/EmailConfirmation';
+export { accountRoutes } from './pages/AccountPages';
 export { RedirectIfSignedIn, RequireAuth } from './components/RequireAuth';
 export { useActiveWorkspaceId } from './hooks/useActiveWorkspace';
 export { useSession, useSignOut } from './hooks/useSession';

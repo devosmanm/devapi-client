@@ -1,4 +1,11 @@
-import { ChangePasswordForm, useSession, WorkspaceNameForm } from '../features/auth';
+import {
+  ChangePasswordForm,
+  DeleteAccountSection,
+  ResendConfirmation,
+  TwoStepSection,
+  useSession,
+  WorkspaceNameForm,
+} from '../features/auth';
 import { useTheme } from '../lib/useTheme';
 import type { ThemePreference } from '../lib/theme';
 import { useGuardedSignOut } from './useGuardedSignOut';
@@ -34,12 +41,29 @@ export function SettingsPage() {
         <h2 id="account-heading" className="text-base font-semibold">
           Account
         </h2>
-        <dl className="mt-3 grid grid-cols-[8rem_1fr] gap-y-2 text-sm">
+        <dl className="mt-3 grid text-sm sm:grid-cols-[8rem_1fr] sm:gap-y-2">
           <dt className="text-fg-secondary">Email</dt>
-          <dd className="break-all font-medium">{data?.user.email}</dd>
+          <dd className="mb-2 break-all font-medium sm:mb-0">{data?.user.email}</dd>
           <dt className="text-fg-secondary">Member since</dt>
           <dd>{data ? formatDate(data.user.createdAt) : ''}</dd>
         </dl>
+        {data?.email?.enabled && (
+          <div className="mt-3 text-sm">
+            {data.user.emailVerified ? (
+              <p>
+                <span aria-hidden className="text-success">
+                  ✓{' '}
+                </span>
+                Email address confirmed.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                <p>Your email address is not confirmed yet.</p>
+                <ResendConfirmation />
+              </div>
+            )}
+          </div>
+        )}
         <div className="mt-4">
           <button
             type="button"
@@ -54,6 +78,8 @@ export function SettingsPage() {
         <h3 className="mt-6 border-t border-line pt-4 text-sm font-semibold">Password</h3>
         <ChangePasswordForm />
       </section>
+
+      <TwoStepSection />
 
       <section aria-labelledby="appearance-heading" className="card max-w-2xl p-5">
         <h2 id="appearance-heading" className="text-base font-semibold">
@@ -114,18 +140,22 @@ export function SettingsPage() {
           </thead>
           <tbody>
             {SHORTCUTS.map((shortcut) => (
-              <tr key={shortcut.keys} className="border-t border-line first:border-t-0">
-                <td className="w-1/2 py-2 pr-3">
+              <tr
+                key={shortcut.keys}
+                className="border-t border-line first:border-t-0 max-sm:flex max-sm:flex-col max-sm:items-start max-sm:gap-1 max-sm:py-2"
+              >
+                <td className="sm:w-1/2 sm:py-2 sm:pr-3">
                   <kbd className="rounded border border-line bg-surface-subtle px-1.5 py-0.5 font-mono text-xs">
                     {shortcut.keys}
                   </kbd>
                 </td>
-                <td className="py-2 text-fg-secondary">{shortcut.does}</td>
+                <td className="text-fg-secondary sm:py-2">{shortcut.does}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </section>
+      <DeleteAccountSection />
       {signOut.dialog}
     </main>
   );

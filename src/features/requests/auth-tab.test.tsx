@@ -104,7 +104,15 @@ describe('Auth tab', () => {
     const names = within(screen.getByRole('tablist', { name: 'Request configuration' }))
       .getAllByRole('tab')
       .map((tab) => tab.textContent?.replace(/\(.*\)/, '').trim());
-    expect(names).toEqual(['Params', 'Headers', 'Auth', 'Body', 'Settings', 'Tests']);
+    expect(names).toEqual([
+      'Params',
+      'Headers',
+      'Auth',
+      'Body',
+      'Save values',
+      'Settings',
+      'Tests',
+    ]);
     expect((screen.getByLabelText('None') as HTMLInputElement).checked).toBe(true);
     expect(screen.getByText(/Nothing is sent until you do/)).toBeTruthy();
   });

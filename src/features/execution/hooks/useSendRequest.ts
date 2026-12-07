@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
 import { useActiveWorkspaceId } from '../../auth';
+import { environmentsKey } from '../../environments';
 import { historyKey } from '../../history';
 import type { RequestFormValues } from '../../requests/types';
 import { sendRequest } from '../api/execution.api';
@@ -26,8 +27,13 @@ export function useSendRequest() {
       controller.current = next;
       return sendRequest(workspaceId, input, next.signal);
     },
-    // A run adds a history entry (or, if it was refused, none): refresh either way.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: historyKey(workspaceId) }),
+    // A run adds a history entry (or, if it was refused, none): refresh either way. It may also
+    // have saved values from the response into an environment, so those are read again too.
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: historyKey(workspaceId) }),
+        queryClient.invalidateQueries({ queryKey: environmentsKey(workspaceId) }),
+      ]),
   });
 
   const cancel = useCallback(() => controller.current?.abort(), []);

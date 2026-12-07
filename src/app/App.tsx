@@ -1,14 +1,15 @@
 import type { RouteObject } from 'react-router-dom';
-import { AuthForm, RedirectIfSignedIn, RequireAuth } from '../features/auth';
+import { accountRoutes, AuthForm, RedirectIfSignedIn, RequireAuth } from '../features/auth';
 import { CollectionPage, FolderPage } from '../features/collections';
-import { documentationRoutes } from '../features/documentation';
 import { EnvironmentEditorPage, EnvironmentsPage } from '../features/environments';
 import { HistoryPage } from '../features/history';
 import { NewRequestRoute } from '../features/requests';
+import { runnerRoutes } from '../features/runner';
 import { AppShell } from './AppShell';
 import { DashboardPage } from './DashboardPage';
 import { NotFoundPage } from './NotFoundPage';
 import { SettingsPage } from './SettingsPage';
+import { helpRoutes } from '../features/help';
 
 /**
  * Route table. It is plain data so the real app (browser router) and the tests (in-memory
@@ -37,12 +38,15 @@ export const appRoutes: RouteObject[] = [
           { path: 'requests/:requestId', element: null },
           { path: 'history', element: <HistoryPage /> },
           { path: 'settings', element: <SettingsPage /> },
-          ...documentationRoutes,
+          ...runnerRoutes,
+          ...helpRoutes,
           { path: 'environments', element: <EnvironmentsPage /> },
           { path: 'environments/:environmentId', element: <EnvironmentEditorPage /> },
         ],
       },
     ],
   },
+  // Reached from emailed links, signed in or not.
+  ...accountRoutes,
   { path: '*', element: <NotFoundPage /> },
 ];

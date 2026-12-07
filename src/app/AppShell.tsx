@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   DashboardIcon,
-  DocumentationIcon,
   EnvironmentsIcon,
+  HelpIcon,
   HistoryIcon,
   NEW_BUTTON_CLASS,
   PlusIcon,
@@ -12,9 +12,20 @@ import {
 } from '../components/icons';
 import { Menu, MenuItem, MenuLink } from '../components/Menu';
 import { ThemeToggle } from '../components/ThemeToggle';
-import { useSession } from '../features/auth';
-import { CommandPalette, newRequestHref, Sidebar } from '../features/collections';
-import { RequestRowMenu, RequestTabsHost, RequestTabsProvider } from '../features/requests';
+import { EmailConfirmationBanner, useSession } from '../features/auth';
+import {
+  CommandPalette,
+  ImportPostmanDialog,
+  newRequestHref,
+  Sidebar,
+  type ImportSource,
+} from '../features/collections';
+import {
+  ImportCurlDialog,
+  RequestRowMenu,
+  RequestTabsHost,
+  RequestTabsProvider,
+} from '../features/requests';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { ConnectionStatus } from './ConnectionStatus';
 import { useGuardedSignOut } from './useGuardedSignOut';
@@ -22,9 +33,9 @@ import { useGuardedSignOut } from './useGuardedSignOut';
 const NAV = [
   { to: '/', label: 'Dashboard', end: true, Icon: DashboardIcon },
   { to: '/environments', label: 'Environments', end: false, Icon: EnvironmentsIcon },
-  { to: '/documentation', label: 'Documentation', end: false, Icon: DocumentationIcon },
   { to: '/history', label: 'History', end: false, Icon: HistoryIcon },
   { to: '/settings', label: 'Settings', end: false, Icon: SettingsIcon },
+  { to: '/help', label: 'Help', end: false, Icon: HelpIcon },
 ];
 
 /**
@@ -89,6 +100,7 @@ function AppFrame() {
   const [wideOpen, setWideOpen] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searching, setSearching] = useState(false);
+  const [importing, setImporting] = useState<ImportSource | null>(null);
   const navigate = useNavigate();
   // The folded strip can start a new collection: it opens the sidebar with the form showing.
   const [startCreating, setStartCreating] = useState<'collection' | null>(null);
@@ -138,7 +150,7 @@ function AppFrame() {
             aria-label={open ? 'Hide sidebar' : 'Show sidebar'}
             className="btn btn-ghost btn-sm px-2"
           >
-            <SidebarIcon className="size-5" />
+            <SidebarIcon className="size-5" open={open} />
           </button>
           <Link to="/" className="flex items-center gap-2 font-semibold text-brand-950">
             <span
@@ -159,7 +171,10 @@ function AppFrame() {
           aria-keyshortcuts="Control+K"
           className="input input-sm flex max-w-md flex-1 items-center justify-between gap-2 text-left text-fg-muted"
         >
-          <span className="truncate">Search requests, collections…</span>
+          <span className="truncate">
+            <span className="min-[480px]:hidden">Search…</span>
+            <span className="hidden min-[480px]:inline">Search requests, collections…</span>
+          </span>
           <kbd className="hidden shrink-0 rounded border border-line px-1.5 font-mono text-xs sm:inline">
             Ctrl+K
           </kbd>
@@ -178,6 +193,8 @@ function AppFrame() {
           </Menu>
         </div>
       </header>
+
+      <EmailConfirmationBanner />
 
       <div className="relative flex min-h-0 flex-1">
         {!wide && drawerOpen && (
@@ -218,6 +235,8 @@ function AppFrame() {
                 <MenuItem onSelect={() => void navigate(newRequestHref(null))}>
                   New request
                 </MenuItem>
+                <MenuItem onSelect={() => setImporting('curl')}>Import from cURL…</MenuItem>
+                <MenuItem onSelect={() => setImporting('postman')}>Import from Postman…</MenuItem>
               </Menu>
               <div className="w-full">
                 <MainNavigation collapsed />
@@ -230,6 +249,7 @@ function AppFrame() {
               requestActions={(request) => <RequestRowMenu request={request} />}
               startCreating={startCreating}
               onStartedCreating={() => setStartCreating(null)}
+              onImport={setImporting}
             />
           )}
         </aside>
@@ -252,6 +272,8 @@ function AppFrame() {
       </footer>
 
       {searching && <CommandPalette onClose={() => setSearching(false)} />}
+      {importing === 'curl' && <ImportCurlDialog onClose={() => setImporting(null)} />}
+      {importing === 'postman' && <ImportPostmanDialog onClose={() => setImporting(null)} />}
       {signOut.dialog}
     </div>
   );

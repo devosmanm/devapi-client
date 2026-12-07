@@ -9,6 +9,8 @@ import { cookiesFromHeaders, type ParsedCookie } from '../cookies';
 import { isCancelled } from '../hooks/useSendRequest';
 import type { ExecutionResult } from '../types';
 import { CodeView } from './CodeView';
+import { ExtractionNotice } from './ExtractionNotice';
+import { HelpTip } from '../../help';
 
 type Props = {
   sending: boolean;
@@ -42,6 +44,7 @@ export function ResponsePanel({ sending, error, result, onCancel }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-lg font-semibold">Response</h2>
+          <HelpTip topic="responses" />
           {answered && (
             <span className="rounded-full bg-surface-muted px-2 py-0.5 text-xs text-fg-secondary">
               HTTP response
@@ -286,6 +289,7 @@ function ResponseView({ result, response }: { result: ExecutionResult; response:
 
   return (
     <div className="space-y-3">
+      {result.extractions && <ExtractionNotice items={result.extractions} />}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
         <StatusBadge statusCode={response.statusCode} statusText={response.statusText} />
         <span className="rounded-md bg-surface-muted px-2 py-0.5 text-xs text-fg-secondary">

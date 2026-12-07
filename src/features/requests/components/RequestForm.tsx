@@ -22,14 +22,16 @@ import {
 import { HTTP_METHODS, type HttpMethod } from '../../collections';
 import { DEFAULT_TIMEOUT_MS, MAX_TIMEOUT_MS, MIN_TIMEOUT_MS } from '../limits';
 import { stableJson } from '../stable-json';
-import type { RequestAuth, RequestConfig, RequestFormValues } from '../types';
+import type { ExtractRow, RequestAuth, RequestConfig, RequestFormValues } from '../types';
 import { validateRequestValues, type Issues } from '../validation';
 import { hasAuthorizationHeader } from '../auth-helper';
 import { AuthEditor } from './AuthEditor';
 import { BodyEditor } from './BodyEditor';
+import { ExtractEditor } from './ExtractEditor';
 import { KeyValueEditor } from './KeyValueEditor';
+import { HelpTip } from '../../help';
 
-export type TabId = 'params' | 'headers' | 'auth' | 'body' | 'settings' | 'tests';
+export type TabId = 'params' | 'headers' | 'auth' | 'body' | 'extract' | 'settings' | 'tests';
 
 /** What a tab needs from the form when it is saved from outside (the close dialog). */
 export type FormControl = {
@@ -86,6 +88,17 @@ function diff(initial: RequestFormValues, current: RequestFormValues): Partial<R
   if (stableJson(current.config) !== stableJson(initial.config)) changes.config = current.config;
   return changes;
 }
+
+/** The help topic that explains each tab. */
+const TAB_HELP: Record<TabId, string> = {
+  params: 'params',
+  headers: 'headers',
+  auth: 'auth',
+  body: 'body',
+  extract: 'save-values',
+  settings: 'request-settings',
+  tests: 'tests',
+};
 
 /** Rows that are really in use: an empty placeholder row, or a switched-off one, is not counted. */
 const countUsed = (rows: { key: string; enabled: boolean }[]) =>
@@ -207,6 +220,16 @@ export function RequestForm({
     });
   }
 
+  /** Sets the rows that save response values, or removes them all (no rows means none). */
+  function setExtract(rows: ExtractRow[]) {
+    setValues((previous) => {
+      const config: RequestConfig = { ...previous.config };
+      if (rows.length === 0) delete config.extract;
+      else config.extract = rows;
+      return { ...previous, config };
+    });
+  }
+
   function changeTimeout(text: string) {
     setValues((previous) => {
       const config: RequestConfig = { ...previous.config };
@@ -275,6 +298,7 @@ export function RequestForm({
       count: values.config.auth || hasAuthorizationHeader(values.config.headers) ? 1 : 0,
     },
     { id: 'body', label: 'Body', count: values.config.body.type === 'none' ? 0 : 1 },
+    { id: 'extract', label: 'Save values', count: values.config.extract?.length ?? 0 },
     { id: 'settings', label: 'Settings', count: values.config.timeoutMs === undefined ? 0 : 1 },
     ...(testsPanel ? [{ id: 'tests' as const, label: 'Tests', count: 0 }] : []),
   ];
@@ -283,6 +307,7 @@ export function RequestForm({
     headers: countProblems(issues, 'config.headers'),
     auth: countProblems(issues, 'config.auth'),
     body: countProblems(issues, 'config.body'),
+    extract: countProblems(issues, 'config.extract'),
     settings: countProblems(issues, 'config.timeoutMs'),
     tests: 0,
   };
@@ -409,7 +434,7 @@ export function RequestForm({
                 aria-keyshortcuts="Control+Enter"
                 aria-describedby={sendBlockedReason ? sid('req-url-message') : undefined}
                 title="Send (Ctrl+Enter)"
-                className="btn btn-primary min-w-20"
+                className="btn btn-primary min-w-20 max-sm:w-full"
               >
                 Send
               </button>
@@ -472,43 +497,50 @@ export function RequestForm({
           usedNames.length > 0 ? 'xl:grid-cols-[minmax(0,1fr)_17rem]' : ''
         }`}
       >
-        <div className="card px-4 pb-4 pt-2">
-          <div
-            role="tablist"
-            aria-label="Request configuration"
-            onKeyDown={onTabKeyDown}
-            className="flex gap-1 border-b border-line"
-          >
-            {tabs.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                id={sid(`tab-${item.id}`)}
-                aria-selected={tab === item.id}
-                aria-controls={sid(`panel-${item.id}`)}
-                tabIndex={tab === item.id ? 0 : -1}
-                onClick={() => setTab(item.id)}
-                className={`-mb-px rounded-t-md border-b-2 px-3 py-2 text-sm transition-colors ${
-                  tab === item.id
-                    ? 'border-brand-600 font-medium text-brand-700'
-                    : 'border-transparent text-fg-secondary hover:text-brand-700'
-                }`}
-              >
-                {item.label}
-                {item.count > 0 && (
-                  <span className="ml-1 text-xs text-fg-muted">({item.count})</span>
-                )}
-                {tabProblems[item.id] > 0 && (
-                  <>
-                    <span aria-hidden className="ml-1 text-warning">
-                      ●
-                    </span>
-                    <span className="sr-only"> has problems</span>
-                  </>
-                )}
-              </button>
-            ))}
+        {/* min-w-0: a grid item would otherwise grow to fit the unwrapped tabs. */}
+        <div className="card min-w-0 px-4 pb-4 pt-2">
+          <div className="flex items-end gap-2">
+            <div
+              role="tablist"
+              aria-label="Request configuration"
+              onKeyDown={onTabKeyDown}
+              // On a phone the tabs scroll sideways instead of spilling out of the card.
+              className="flex min-w-0 flex-1 gap-1 border-b border-line max-sm:overflow-x-auto"
+            >
+              {tabs.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  id={sid(`tab-${item.id}`)}
+                  aria-selected={tab === item.id}
+                  aria-controls={sid(`panel-${item.id}`)}
+                  tabIndex={tab === item.id ? 0 : -1}
+                  onClick={() => setTab(item.id)}
+                  className={`shrink-0 whitespace-nowrap rounded-t-md border-b-2 px-3 py-2 text-sm transition-colors max-sm:px-2.5 sm:-mb-px ${
+                    tab === item.id
+                      ? 'border-brand-600 font-medium text-brand-700'
+                      : 'border-transparent text-fg-secondary hover:text-brand-700'
+                  }`}
+                >
+                  {item.label}
+                  {item.count > 0 && (
+                    <span className="ml-1 text-xs text-fg-muted">({item.count})</span>
+                  )}
+                  {tabProblems[item.id] > 0 && (
+                    <>
+                      <span aria-hidden className="ml-1 text-warning">
+                        ●
+                      </span>
+                      <span className="sr-only"> has problems</span>
+                    </>
+                  )}
+                </button>
+              ))}
+            </div>
+            <span className="pb-2">
+              <HelpTip key={tab} topic={TAB_HELP[tab]} />
+            </span>
           </div>
 
           <div
@@ -552,6 +584,14 @@ export function RequestForm({
                 body={values.config.body}
                 onChange={(body) => setConfig({ body })}
                 issues={issues}
+              />
+            )}
+            {tab === 'extract' && (
+              <ExtractEditor
+                rows={values.config.extract ?? []}
+                onChange={setExtract}
+                issues={issues}
+                hasEnvironment={environment.id !== null}
               />
             )}
             {tab === 'tests' && testsPanel?.({ dirty })}

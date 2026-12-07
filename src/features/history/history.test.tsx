@@ -167,6 +167,62 @@ describe('history page', () => {
   });
 });
 
+describe('history details popup', () => {
+  const open = async (over: Partial<HistoryEntry> = {}) => {
+    const mocks = mockApi({ ...ME, [LIST]: page([entry(over)]) });
+    renderApp('/history');
+    const button = await screen.findByRole('button', { name: /^Details of history entry:/ });
+    fireEvent.click(button);
+    return { ...mocks, dialog: within(screen.getByRole('dialog', { name: 'Request details' })) };
+  };
+
+  it('shows everything about one run, and changes nothing', async () => {
+    const { dialog, calls } = await open({ redirectCount: 2 });
+    expect(dialog.getByText('List users')).toBeTruthy();
+    expect(dialog.getByText('https://api.example.com/users')).toBeTruthy();
+    expect(dialog.getByText('200')).toBeTruthy();
+    expect(dialog.getByText('120 ms')).toBeTruthy();
+    expect(dialog.getByText('2.0 KB')).toBeTruthy();
+    expect(dialog.getByText('Redirects').nextElementSibling?.textContent).toBe('2');
+    expect(dialog.getByRole('link', { name: 'Open request' }).getAttribute('href')).toBe(
+      '/requests/r1',
+    );
+    expect(calls.filter((c) => c.method !== 'GET')).toEqual([]);
+  });
+
+  it('explains a run with no response, and offers no link for an unsaved request', async () => {
+    const { dialog } = await open({
+      savedRequestId: null,
+      requestName: '',
+      outcome: 'transport_error',
+      statusCode: null,
+      responseBytes: null,
+      errorCode: 'DNS_FAILED',
+    });
+    expect(dialog.getByText('Unsaved request')).toBeTruthy();
+    expect(dialog.getByText('DNS_FAILED')).toBeTruthy();
+    expect(dialog.queryByRole('link', { name: 'Open request' })).toBeNull();
+  });
+
+  it('says when a response was cut short', async () => {
+    const { dialog } = await open({ bodyTruncated: true });
+    expect(dialog.getByText(/cut short at the size limit/)).toBeTruthy();
+  });
+
+  it('closes with Close and with Escape, and focus goes back to the button', async () => {
+    const { dialog } = await open();
+    fireEvent.click(dialog.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    const button = screen.getByRole('button', { name: /^Details of history entry:/ });
+    button.focus();
+    fireEvent.click(button);
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+});
+
 describe('history filters', () => {
   const mixed = () =>
     mockApi({

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useScopedId } from '../../../components/id-scope';
 import type { ActiveEnvironment } from '../hooks/useEnvironments';
+import { HelpTip } from '../../help';
 
 /** Shows which environment is active and lets the user switch. The empty choice, shown as "Set environment", means no environment is used. */
 export function EnvironmentSelector({ active }: { active: ActiveEnvironment }) {
@@ -27,6 +28,7 @@ export function EnvironmentSelector({ active }: { active: ActiveEnvironment }) {
       <Link to="/environments" className="link text-xs">
         Manage
       </Link>
+      <HelpTip topic="environments" />
     </div>
   );
 }

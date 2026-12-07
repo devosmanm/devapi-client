@@ -63,7 +63,8 @@ type TabsApi = {
   dirtyCount: number;
   /** Set when a request could not be opened because 8 tabs are already open. */
   limitMessage: string | null;
-  newDraft: (target?: Target | null) => void;
+  /** Opens a new unsaved request, optionally starting with the given content (an import). */
+  newDraft: (target?: Target | null, seed?: RequestFormValues) => void;
   /** Close a tab; a tab with unsaved changes asks Save, Discard or Cancel first. */
   requestClose: (key: string) => void;
   /** Close a tab without asking (its request was just deleted on purpose). */
@@ -266,7 +267,7 @@ export function RequestTabsProvider({ children }: { children: ReactNode }) {
     meta,
     dirtyCount,
     limitMessage,
-    newDraft: (target = null) => {
+    newDraft: (target = null, seed) => {
       const result = openDraft(tabs, target, newKey);
       if (!result.key) {
         setLimitMessage(
@@ -274,6 +275,7 @@ export function RequestTabsProvider({ children }: { children: ReactNode }) {
         );
         return;
       }
+      if (seed) seeds.current.set(result.key, seed);
       setTabs(result.tabs);
       setLimitMessage(null);
       void navigate(`/requests/draft/${result.key}`);

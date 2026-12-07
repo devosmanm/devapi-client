@@ -15,7 +15,14 @@ export const saveAssertions = (
 ) => apiPut<AssertionDto[]>(`${base(workspaceId, requestId)}/assertions`, { assertions });
 
 /** Sends the SAVED request and checks the response against its saved assertions. */
-export const runTest = (workspaceId: string, requestId: string, environmentId?: string) =>
-  apiPost<TestRun>(`${base(workspaceId, requestId)}/test`, {
-    ...(environmentId !== undefined ? { environmentId } : {}),
-  });
+export const runTest = (
+  workspaceId: string,
+  requestId: string,
+  environmentId?: string,
+  signal?: AbortSignal,
+) =>
+  apiPost<TestRun>(
+    `${base(workspaceId, requestId)}/test`,
+    { ...(environmentId !== undefined ? { environmentId } : {}) },
+    signal,
+  );

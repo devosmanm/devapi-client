@@ -9,6 +9,7 @@ import { VariableEditor } from '../components/VariableEditor';
 import { useEnvironment, useEnvironmentActions, useEnvironments } from '../hooks/useEnvironments';
 import type { Environment, Variable } from '../types';
 import { validateVariables } from '../validation';
+import { HelpTip } from '../../help';
 
 const Main = ({ children }: { children: React.ReactNode }) => (
   <main className="flex-1 space-y-4 p-6 lg:p-8">{children}</main>
@@ -39,7 +40,10 @@ export function EnvironmentsPage() {
 
   return (
     <Main>
-      <h1 className="text-2xl font-semibold">Environments</h1>
+      <div className="flex items-center gap-2">
+        <h1 className="text-2xl font-semibold">Environments</h1>
+        <HelpTip topic="environments" />
+      </div>
       <p className="field-hint">
         An environment is a set of variables, such as Local or Staging. Use{' '}
         <code>{'{{name}}'}</code> in a URL, header, parameter or body, then pick the environment
@@ -268,7 +272,10 @@ function EnvironmentForm({ environment }: { environment: Environment }) {
         </div>
 
         <section className="card p-4" aria-label="Variables">
-          <h2 className="mb-3 text-base font-semibold">Variables</h2>
+          <div className="mb-3 flex items-center gap-2">
+            <h2 className="text-base font-semibold">Variables</h2>
+            <HelpTip topic="environments" />
+          </div>
           <VariableEditor variables={variables} onChange={setVariables} errors={errors} />
         </section>
 

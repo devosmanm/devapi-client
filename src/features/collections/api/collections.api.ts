@@ -1,5 +1,5 @@
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '../../../lib/api-client';
-import type { CollectionNode } from '../types';
+import type { CollectionNode, PostmanImportResult } from '../types';
 
 const base = (workspaceId: string) => `/api/v1/workspaces/${workspaceId}`;
 
@@ -8,6 +8,10 @@ export const fetchCollectionTree = (workspaceId: string) =>
 
 export const createCollection = (workspaceId: string, name: string) =>
   apiPost(`${base(workspaceId)}/collections`, { name });
+
+/** The server reads the file, creates the collection and says what could not be carried over. */
+export const importPostmanCollection = (workspaceId: string, collection: object) =>
+  apiPost<PostmanImportResult>(`${base(workspaceId)}/imports/postman`, { collection });
 
 export const renameCollection = (workspaceId: string, collectionId: string, name: string) =>
   apiPatch(`${base(workspaceId)}/collections/${collectionId}`, { name });

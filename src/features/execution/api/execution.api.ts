@@ -2,6 +2,19 @@ import { apiPost } from '../../../lib/api-client';
 import type { RequestFormValues } from '../../requests/types';
 import type { ExecutionResult } from '../types';
 
+/** Sends a saved request exactly as it is stored (the collection runner). */
+export const sendSavedRequest = (
+  workspaceId: string,
+  requestId: string,
+  environmentId: string | undefined,
+  signal: AbortSignal,
+) =>
+  apiPost<ExecutionResult>(
+    `/api/v1/workspaces/${workspaceId}/executions`,
+    { requestId, ...(environmentId !== undefined ? { environmentId } : {}) },
+    signal,
+  );
+
 /**
  * Sends what is in the editor right now, saved or not. `requestId` names the saved request it
  * came from, so rows that show a stored credential (mask + secretId) can be filled in by the

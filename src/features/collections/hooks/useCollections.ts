@@ -25,6 +25,10 @@ export function useCollectionActions() {
       mutationFn: (name: string) => api.createCollection(workspaceId, name),
       onSuccess: refresh,
     }),
+    importPostman: useMutation({
+      mutationFn: (collection: object) => api.importPostmanCollection(workspaceId, collection),
+      onSuccess: refresh,
+    }),
     renameCollection: useMutation({
       mutationFn: (v: { id: string; name: string }) =>
         api.renameCollection(workspaceId, v.id, v.name),

@@ -1,4 +1,5 @@
 import { SECRET_MASK, type KeyValueRow, type RequestAuth, type RequestConfig } from './types';
+import { VALUE_MAX } from '../../lib/limits';
 
 // Helpers for the Auth tab. The request has one structured `auth` setting (none, Bearer, Basic or
 // an API key): the server stores its credentials encrypted and returns them masked, and builds the
@@ -51,6 +52,8 @@ export function blankAuth(type: RequestAuth['type']): RequestAuth | undefined {
  * Auth tab shows both in the same place. Errors block saving (the server refuses them too);
  * warnings do not, because a draft may be unfinished.
  */
+export const VALUE_TOO_LONG = `At most ${VALUE_MAX} characters.`;
+
 export function validateAuth(config: RequestConfig): {
   errors: Record<string, string>;
   warnings: Record<string, string>;
@@ -97,6 +100,15 @@ export function validateAuth(config: RequestConfig): {
     }
     if (auth.value.value === '')
       warnings['config.auth.value.value'] = 'Enter the key before sending.';
+  }
+  const credential =
+    auth.type === 'bearer'
+      ? (['token', auth.token] as const)
+      : auth.type === 'basic'
+        ? (['password', auth.password] as const)
+        : (['value', auth.value] as const);
+  if (credential[1].value.length > VALUE_MAX) {
+    errors[`config.auth.${credential[0]}.value`] = VALUE_TOO_LONG;
   }
   return { errors, warnings };
 }

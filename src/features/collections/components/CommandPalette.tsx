@@ -4,6 +4,7 @@ import { ModalDialog } from '../../../components/ModalDialog';
 import { useCollectionTree } from '../hooks/useCollections';
 import { searchItems, type SearchItem } from '../tree-utils';
 import { MethodBadge } from '../../../components/MethodBadge';
+import { SEARCH_MAX } from '../../../lib/limits';
 
 const KIND_LABEL: Record<SearchItem['kind'], string> = {
   collection: 'Collection',
@@ -47,25 +48,28 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       <label htmlFor="palette-input" className="sr-only">
         Search requests and collections
       </label>
-      <input
-        id="palette-input"
-        data-autofocus
-        role="combobox"
-        aria-expanded="true"
-        aria-controls="palette-results"
-        aria-activedescendant={current ? `palette-option-${current.id}` : undefined}
-        aria-autocomplete="list"
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setActive(0);
-        }}
-        onKeyDown={onKeyDown}
-        placeholder="Search requests, folders and collections…"
-        autoComplete="off"
-        spellCheck={false}
-        className="input"
-      />
+      <div className="pr-10">
+        <input
+          id="palette-input"
+          maxLength={SEARCH_MAX}
+          data-autofocus
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="palette-results"
+          aria-activedescendant={current ? `palette-option-${current.id}` : undefined}
+          aria-autocomplete="list"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setActive(0);
+          }}
+          onKeyDown={onKeyDown}
+          placeholder="Search requests, folders and collections…"
+          autoComplete="off"
+          spellCheck={false}
+          className="input"
+        />
+      </div>
 
       <div className="mt-3 max-h-80 overflow-y-auto">
         {isPending ? (

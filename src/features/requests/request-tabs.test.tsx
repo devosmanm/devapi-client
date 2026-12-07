@@ -253,8 +253,10 @@ describe('closing tabs', () => {
     const cancel = within(dialog).getByRole('button', { name: 'Cancel' });
     expect(document.activeElement).toBe(save);
 
-    // Tab stays inside the dialog.
-    fireEvent.keyDown(save, { key: 'Tab' });
+    // Tab stays inside the dialog: from its last control (the cross) back to the first.
+    const cross = within(dialog).getByRole('button', { name: 'Close' });
+    cross.focus();
+    fireEvent.keyDown(cross, { key: 'Tab' });
     expect(document.activeElement).toBe(cancel);
 
     // Cancel (or Escape) keeps the tab and the edits.

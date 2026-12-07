@@ -32,6 +32,11 @@ function ContainerPage({ view }: { view: View }) {
   const newRequestTo = `/requests/new?${newRequest.toString()}`;
 
   const total = countRequests(view);
+  const runTo = `${
+    view.folderId
+      ? containerHref('folder', view.folderId)
+      : containerHref('collection', view.collectionId)
+  }/run`;
   const empty = view.folders.length === 0 && view.requests.length === 0;
 
   const newFolderButton = (
@@ -59,6 +64,11 @@ function ContainerPage({ view }: { view: View }) {
             <Link to={newRequestTo} className="btn btn-primary">
               New request
             </Link>
+            {total > 0 && (
+              <Link to={runTo} className="btn btn-secondary">
+                Run
+              </Link>
+            )}
             {!empty && newFolderButton}
           </div>
         </div>

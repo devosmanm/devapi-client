@@ -9,6 +9,7 @@ import { newRequestHref, useTreeContext } from '../hooks/useTreeContext';
 import { CollectionTree, type RequestActions } from './CollectionTree';
 import { InlineNameForm } from './InlineNameForm';
 import { CreateCollectionForm } from './NewCollectionControl';
+import { HelpTip } from '../../help';
 
 type Props = {
   /** Shown above the actions, for example the workspace name. */
@@ -20,9 +21,12 @@ type Props = {
   startCreating?: 'collection' | null;
   /** Called once that request has been taken, so it is not repeated. */
   onStartedCreating?: () => void;
+  /** When given, the New menu offers to import from cURL or Postman. */
+  onImport?: (source: ImportSource) => void;
 };
 
 type Creating = 'collection' | 'folder' | null;
+export type ImportSource = 'curl' | 'postman';
 
 /**
  * The sidebar content: the workspace name with a + that opens the New menu, the main links and the
@@ -36,6 +40,7 @@ export function Sidebar({
   requestActions,
   startCreating = null,
   onStartedCreating,
+  onImport,
 }: Props) {
   const { data, isPending, isError, error, refetch } = useCollectionTree();
   const context = useTreeContext(data);
@@ -62,6 +67,10 @@ export function Sidebar({
         >
           <MenuItem onSelect={() => setCreating('collection')}>New collection</MenuItem>
           <MenuItem onSelect={() => void navigate(newRequestHref(context))}>New request</MenuItem>
+          {onImport && <MenuItem onSelect={() => onImport('curl')}>Import from cURL…</MenuItem>}
+          {onImport && (
+            <MenuItem onSelect={() => onImport('postman')}>Import from Postman…</MenuItem>
+          )}
           {context && (
             <MenuItem onSelect={() => setCreating('folder')}>
               New folder in {context.label}
@@ -93,9 +102,12 @@ export function Sidebar({
         aria-label="Collections"
         className="-mx-1 min-h-0 flex-1 overflow-y-auto border-t border-line px-1 pt-3"
       >
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-fg-muted">
-          Collections
-        </h3>
+        <div className="mb-2 flex items-center gap-2">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
+            Collections
+          </h3>
+          <HelpTip topic="collections" />
+        </div>
 
         {isPending && (
           <div role="status" aria-busy="true" className="space-y-2">

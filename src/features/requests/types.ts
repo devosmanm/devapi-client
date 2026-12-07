@@ -21,12 +21,18 @@ export type RequestBody =
   | { type: 'text'; content: string }
   | { type: 'form'; fields: KeyValueRow[] };
 
+/** One "save a value from the response" row (see docs/design.md section 28). */
+export type ExtractRow =
+  | { from: 'jsonPath'; path: string; variable: string; secret: boolean }
+  | { from: 'header'; name: string; variable: string; secret: boolean };
+
 export type RequestConfig = {
   queryParams: KeyValueRow[];
   headers: KeyValueRow[];
   body: RequestBody;
   auth?: RequestAuth;
   timeoutMs?: number;
+  extract?: ExtractRow[];
 };
 
 export type SavedRequest = {

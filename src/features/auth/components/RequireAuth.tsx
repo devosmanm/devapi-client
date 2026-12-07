@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import { useSession } from '../hooks/useSession';
+import { mustConfirmEmail } from '../types';
 
 /** Renders child routes only for a signed-in user. The server still enforces access on every call. */
 export function RequireAuth() {
@@ -23,7 +24,9 @@ export function RequireAuth() {
     );
   }
 
-  return data ? <Outlet /> : <Navigate to="/login" replace />;
+  if (!data) return <Navigate to="/login" replace />;
+  // No dashboard until the address is confirmed (the server refuses the data as well).
+  return mustConfirmEmail(data) ? <Navigate to="/check-email" replace /> : <Outlet />;
 }
 
 /** Keeps signed-in users away from the login and register pages. */

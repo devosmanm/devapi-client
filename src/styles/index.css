@@ -217,6 +217,32 @@
   ::-webkit-scrollbar-thumb:hover {
     background-color: var(--color-brand-600);
   }
+  /* A vertical thumb is drawn 80px long at most. The browser sizes the thumb itself by how much
+     there is to scroll and CSS cannot cap that, so only the middle of it is painted: a 74px bar
+     with a round end on each side. A shorter thumb is simply filled. */
+  ::-webkit-scrollbar-thumb:vertical {
+    background-color: transparent;
+    background-image:
+      radial-gradient(circle, var(--color-brand-400) 2.5px, transparent 3px),
+      radial-gradient(circle, var(--color-brand-400) 2.5px, transparent 3px),
+      linear-gradient(var(--color-brand-400), var(--color-brand-400));
+    background-repeat: no-repeat;
+    background-size:
+      6px 6px,
+      6px 6px,
+      6px 74px;
+    background-position:
+      0 calc(50% - 37px),
+      0 calc(50% + 37px),
+      0 50%;
+  }
+  ::-webkit-scrollbar-thumb:vertical:hover {
+    background-color: transparent;
+    background-image:
+      radial-gradient(circle, var(--color-brand-600) 2.5px, transparent 3px),
+      radial-gradient(circle, var(--color-brand-600) 2.5px, transparent 3px),
+      linear-gradient(var(--color-brand-600), var(--color-brand-600));
+  }
   ::-webkit-scrollbar-button {
     display: none;
     width: 0;

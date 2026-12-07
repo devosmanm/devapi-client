@@ -15,9 +15,12 @@ const STYLES: Record<StatusCategory, string> = {
 export function StatusBadge({
   statusCode,
   statusText,
+  categoryClassName = '',
 }: {
   statusCode: number;
   statusText?: string;
+  /** Extra classes for the word, for example to keep it for screen readers only in a tight row. */
+  categoryClassName?: string;
 }) {
   const category = statusCategory(statusCode);
   return (
@@ -28,7 +31,7 @@ export function StatusBadge({
         {statusCode}
         {statusText ? ` ${statusText}` : ''}
       </span>
-      <span className="text-xs text-fg-secondary">{category}</span>
+      <span className={`text-xs text-fg-secondary ${categoryClassName}`.trim()}>{category}</span>
     </span>
   );
 }

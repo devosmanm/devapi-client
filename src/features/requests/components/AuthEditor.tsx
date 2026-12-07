@@ -8,6 +8,7 @@ import {
 } from '../auth-helper';
 import { SECRET_MASK, type AuthField, type KeyValueRow, type RequestAuth } from '../types';
 import type { Issues } from '../validation';
+import { KEY_MAX, VALUE_MAX } from '../../../lib/limits';
 
 type Props = {
   auth: RequestAuth | undefined;
@@ -119,6 +120,7 @@ export function AuthEditor({ auth, headers, urlTemplate, issues, onChange, onSho
             </label>
             <input
               id={sid('auth-username')}
+              maxLength={KEY_MAX}
               value={auth.username}
               onChange={(e) => onChange({ ...auth, username: e.target.value })}
               autoComplete="off"
@@ -167,6 +169,7 @@ export function AuthEditor({ auth, headers, urlTemplate, issues, onChange, onSho
               </label>
               <input
                 id={sid('auth-key-name')}
+                maxLength={KEY_MAX}
                 value={auth.name}
                 onChange={(e) => onChange({ ...auth, name: e.target.value })}
                 placeholder={auth.in === 'header' ? 'X-API-Key' : 'api_key'}
@@ -258,7 +261,7 @@ function CredentialField({
             placeholder="{{variable}} or the value"
             autoComplete="off"
             spellCheck={false}
-            aria-invalid={Boolean(problem) && !field.value}
+            aria-invalid={Boolean(problem) && (!field.value || field.value.length > VALUE_MAX)}
             className="input input-mono flex-1"
           />
           <label className="flex shrink-0 items-center gap-1 text-xs text-fg-secondary">

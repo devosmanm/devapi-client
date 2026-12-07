@@ -17,4 +17,11 @@ export type ExecutionResult = {
     finalUrl: string;
   };
   transportError?: { code: string; message: string };
+  /** What happened to each "save a value from the response" row. Never holds a value. */
+  extractions?: Extraction[];
 };
+
+export type ExtractionStatus =
+  'saved' | 'not_found' | 'not_simple' | 'too_long' | 'no_environment' | 'limit' | 'failed';
+
+export type Extraction = { variable: string; secret: boolean; status: ExtractionStatus };

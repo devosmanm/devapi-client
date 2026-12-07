@@ -19,3 +19,14 @@ export type CollectionNode = {
   folders: FolderNode[];
   requests: RequestSummary[];
 };
+
+/** What the server reports after importing a Postman collection. */
+export type PostmanImportResult = {
+  collection: { id: string; name: string };
+  folderCount: number;
+  requestCount: number;
+  /** Names used as {{placeholders}} in the imported requests. */
+  variables: string[];
+  /** What could not be carried over, in plain words. */
+  warnings: string[];
+};

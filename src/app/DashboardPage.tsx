@@ -61,15 +61,21 @@ function RecentActivity() {
           View all history
         </Link>
       </div>
-      <ul className="card divide-y divide-line">
+      <ul className="card @container divide-y divide-line">
         {entries.map((entry) => (
-          <li key={entry.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3 text-sm">
+          // Narrow: method and name on top, the result underneath. Wide: one line in columns.
+          <li
+            key={entry.id}
+            className="grid grid-cols-[3.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 p-3 text-sm @min-[560px]:grid-cols-[4.5rem_minmax(0,1fr)_auto_4.5rem]"
+          >
             <MethodBadge method={entry.method} />
-            <span className="min-w-40 flex-1 truncate font-medium">
-              {entry.requestName || entry.url}
-            </span>
-            <Outcome entry={entry} />
-            <span className="text-fg-secondary">{formatDuration(entry.durationMs)}</span>
+            <span className="truncate font-medium">{entry.requestName || entry.url}</span>
+            <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 @min-[560px]:contents">
+              <Outcome entry={entry} />
+              <span className="text-xs tabular-nums text-fg-secondary @min-[560px]:text-right @min-[560px]:text-sm">
+                {formatDuration(entry.durationMs)}
+              </span>
+            </div>
           </li>
         ))}
       </ul>

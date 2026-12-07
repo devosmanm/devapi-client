@@ -27,11 +27,43 @@ type IconProps = { className?: string };
 export const NEW_BUTTON_CLASS =
   'inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-brand-600 text-brand-600 transition-colors hover:bg-brand-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600';
 
-/** The sidebar button: a rounded frame with a divider on the left, like the panel toggle of a chat app. */
-export const SidebarIcon = ({ className }: IconProps) => (
+/**
+ * The sidebar button: a rounded frame with a divider on the left, like the panel toggle of a chat
+ * app. While the sidebar is open, the strip left of the divider (where the sidebar is) is filled in
+ * the brand colour.
+ */
+export const SidebarIcon = ({ className, open = false }: IconProps & { open?: boolean }) => (
   <Icon {...(className ? { className } : {})}>
+    {open && (
+      <path
+        d="M9.5 4.5h-3A3.5 3.5 0 0 0 3 8v8a3.5 3.5 0 0 0 3.5 3.5h3Z"
+        stroke="none"
+        className="fill-brand-600"
+      />
+    )}
     <rect x="3" y="4.5" width="18" height="15" rx="3.5" />
     <path d="M9.5 4.5v15" />
+  </Icon>
+);
+
+/** A circled "i": more information about this item. */
+export const InfoIcon = ({ className }: IconProps) => (
+  <Icon {...(className ? { className } : {})}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 11v5M12 8h.01" />
+  </Icon>
+);
+
+export const HelpIcon = ({ className }: IconProps) => (
+  <Icon {...(className ? { className } : {})}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.9c-.7.3-1 .8-1 1.6M12 17h.01" />
+  </Icon>
+);
+
+export const CloseIcon = ({ className }: IconProps) => (
+  <Icon {...(className ? { className } : {})}>
+    <path d="M6 6l12 12M18 6 6 18" />
   </Icon>
 );
 
@@ -55,13 +87,6 @@ export const EnvironmentsIcon = ({ className }: IconProps) => (
     <path d="m12 3.5-8.5 4.75L12 13l8.5-4.75L12 3.5Z" />
     <path d="m3.5 12.25 8.5 4.75 8.5-4.75" />
     <path d="m3.5 16.25 8.5 4.75 8.5-4.75" />
-  </Icon>
-);
-
-export const DocumentationIcon = ({ className }: IconProps) => (
-  <Icon {...(className ? { className } : {})}>
-    <path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2Z" />
-    <path d="M12 6.5v13" />
   </Icon>
 );
 

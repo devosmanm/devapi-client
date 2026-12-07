@@ -39,7 +39,7 @@ export function tokenizeJsonLine(line: string): Token[] {
   return tokens;
 }
 
-// One colour per kind of piece, shared by the response viewer and the documentation viewer. The
+// One colour per kind of piece, used by the response viewer. The
 // colours are theme tokens (styles/index.css), so each has a light and a dark value that keep
 // readable contrast: keys indigo, strings green, numbers blue, true/false purple, null pink,
 // brackets stronger than the commas and colons between them.

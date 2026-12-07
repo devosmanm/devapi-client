@@ -8,12 +8,18 @@ import {
   registerAccount,
   renameWorkspaceName,
 } from '../api/auth.api';
-import type { Credentials } from '../types';
+import type { Credentials, SignInResult } from '../types';
 
 export const sessionQueryKey = ['auth', 'me'] as const;
 
-export function useSession() {
-  return useQuery({ queryKey: sessionQueryKey, queryFn: fetchCurrentSession, staleTime: 60_000 });
+/** `refetchInterval` is for a page that waits for something to change elsewhere. */
+export function useSession(options: { refetchInterval?: number } = {}) {
+  return useQuery({
+    queryKey: sessionQueryKey,
+    queryFn: fetchCurrentSession,
+    staleTime: 60_000,
+    ...(options.refetchInterval ? { refetchInterval: options.refetchInterval } : {}),
+  });
 }
 
 /** Login and registration share the same follow-up: load the session, then go to the app. */
@@ -21,9 +27,11 @@ export function useSignIn(mode: 'login' | 'register') {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   return useMutation({
-    mutationFn: (credentials: Credentials) =>
+    mutationFn: (credentials: Credentials): Promise<SignInResult> =>
       mode === 'login' ? loginAccount(credentials) : registerAccount(credentials),
-    onSuccess: async () => {
+    onSuccess: async (result) => {
+      // With two-step sign-in there is no session yet: the form asks for the code.
+      if ('twoFactorRequired' in result) return;
       await queryClient.invalidateQueries({ queryKey: sessionQueryKey });
       void navigate('/', { replace: true });
     },

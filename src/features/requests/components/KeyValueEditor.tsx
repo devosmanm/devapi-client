@@ -3,6 +3,7 @@ import { useScopedId } from '../../../components/id-scope';
 import { MAX_ROWS } from '../limits';
 import type { Issues } from '../validation';
 import { SECRET_MASK, type KeyValueRow } from '../types';
+import { KEY_MAX } from '../../../lib/limits';
 
 type Props = {
   /** Plural name used in labels, for example "Header". */
@@ -65,13 +66,14 @@ export function KeyValueEditor({
     );
 
   return (
-    <div>
+    // In a narrow area each row becomes a small block: name and actions, then the value.
+    <div className="@container">
       {empty && emptyHint && <p className="field-hint mb-3 text-xs">{emptyHint}</p>}
       {shown.length > 0 && (
         // Visual column titles only: every field below already has its own accessible name.
         <div
           aria-hidden
-          className="mb-1.5 flex items-center gap-2 px-1 text-xs font-medium uppercase tracking-wide text-fg-muted"
+          className="mb-1.5 hidden items-center gap-2 px-1 text-xs font-medium uppercase tracking-wide text-fg-muted @min-[440px]:flex"
         >
           <span className="w-4 shrink-0 text-center">Use</span>
           <span className="w-1/3 px-1">Name</span>
@@ -96,7 +98,7 @@ export function KeyValueEditor({
           return (
             <li key={index}>
               <div
-                className={`flex items-center gap-2 rounded-md px-1 py-0.5 transition-colors ${
+                className={`flex flex-wrap items-center gap-2 rounded-md border border-line p-2 transition-colors @min-[440px]:flex-nowrap @min-[440px]:border-0 @min-[440px]:px-1 @min-[440px]:py-0.5 ${
                   row.enabled ? '' : 'bg-surface-muted/70'
                 }`}
               >
@@ -111,6 +113,7 @@ export function KeyValueEditor({
                 {/* A switched-off row is muted and struck through, and still fully editable. */}
                 <input
                   value={row.key}
+                  maxLength={KEY_MAX}
                   onChange={(e) => update(index, { key: e.target.value })}
                   ref={index === 0 ? firstName : undefined}
                   placeholder={keyPlaceholder}
@@ -118,11 +121,11 @@ export function KeyValueEditor({
                   aria-invalid={hasError}
                   aria-describedby={describedBy}
                   spellCheck={false}
-                  className={`input input-mono input-sm w-1/3 ${
+                  className={`input input-mono input-sm min-w-0 flex-1 @min-[440px]:w-1/3 @min-[440px]:flex-none ${
                     row.enabled ? '' : 'text-fg-muted line-through'
                   }`}
                 />
-                <div className="flex min-w-0 flex-1 items-center gap-2">
+                <div className="order-last flex w-full min-w-0 items-center gap-2 @min-[440px]:order-none @min-[440px]:w-auto @min-[440px]:flex-1">
                   {row.value === SECRET_MASK ? (
                     // A stored credential: the browser never has the real text. It is kept as it is
                     // (mask and secretId go back to the server unchanged) unless the user replaces it.
