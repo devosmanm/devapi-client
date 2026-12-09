@@ -86,6 +86,7 @@ export const GROUPS: Group[] = [
             'Check the spelling. The address should start with `https://`.',
             'Your own computer (`localhost`) and private office networks cannot be reached.',
             'Some servers have sending switched off. The message on screen says so.',
+            'On a demo server, sending may be a short free trial: a few minutes, a few requests, and only some test sites. The message on screen says what is left.',
           ),
         ],
       },

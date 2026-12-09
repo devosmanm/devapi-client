@@ -138,6 +138,10 @@ const endsRun = (error: unknown) =>
   error.status === 401 ||
   error.code === 'EXECUTION_DISABLED' ||
   error.code === 'EMAIL_NOT_VERIFIED' ||
+  // The free trial is over or used up: every remaining request would fail the same way.
+  error.code === 'TRIAL_ENDED' ||
+  error.code === 'TRIAL_LIMIT' ||
+  error.code === 'TRIAL_FULL' ||
   isRateLimit(error);
 
 function failureStep(error: unknown): Step {

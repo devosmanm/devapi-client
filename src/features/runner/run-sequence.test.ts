@@ -219,6 +219,9 @@ describe('running in order', () => {
     ['sending is switched off', new ApiError(503, 'EXECUTION_DISABLED', 'Sending is off.')],
     ['the session ended', new ApiError(401, 'UNAUTHENTICATED', 'Sign in again.')],
     ['the address is not confirmed', new ApiError(403, 'EMAIL_NOT_VERIFIED', 'Confirm it.')],
+    ['the free trial has ended', new ApiError(403, 'TRIAL_ENDED', 'The trial ended.')],
+    ['the free trial is used up', new ApiError(429, 'TRIAL_LIMIT', 'All used.')],
+    ['the free trial is full for today', new ApiError(429, 'TRIAL_FULL', 'Try tomorrow.')],
     ['the server cannot be reached', new TypeError('Failed to fetch')],
   ])('ends the whole run when %s', async (_label, error) => {
     const api = fakeApi({ send: vi.fn(() => Promise.reject(error)) });
@@ -226,6 +229,25 @@ describe('running in order', () => {
     expect(end.reason).toBe('error');
     expect(steps.size).toBe(1);
     expect(api.send).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the free trial', () => {
+  it('carries on after a request to a site the trial does not allow', async () => {
+    const api = fakeApi({
+      send: vi.fn((requestId: string) =>
+        requestId === 'a'
+          ? Promise.reject(new ApiError(403, 'TRIAL_DESTINATION', 'Only the test sites.'))
+          : Promise.resolve(response(200)),
+      ),
+    });
+    const { end, steps } = await run(api, { ids: ['a', 'b'] });
+    expect(end).toEqual({ reason: 'finished' });
+    expect(steps.get('a')).toMatchObject({
+      status: 'failed',
+      problems: ['Only the test sites.'],
+    });
+    expect(steps.get('b')?.status).toBe('passed');
   });
 });
 
