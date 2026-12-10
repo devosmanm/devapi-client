@@ -800,26 +800,38 @@
 }
 
 .landing-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px 24px;
   margin-top: auto !important;
   padding-top: 15px;
   color: var(--color-fg-muted);
   font-family: var(--font-mono);
   font-size: 11px;
-  line-height: 1.9;
+  line-height: 1.5;
 }
 
 .landing-flow span {
+  position: relative;
   display: inline-block;
   border-radius: 5px;
   background: var(--color-surface-muted);
-  padding: 1px 6px;
+  padding: 4px 8px;
   color: var(--color-fg-secondary);
 }
 
 .landing-flow span + span::before {
-  margin-inline: 5px;
-  color: var(--color-fg-muted);
+  position: absolute;
+  top: 50%;
+  left: -20px;
+  color: var(--color-brand-700);
   content: '→';
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1;
+  transform: translateY(-50%);
 }
 
 .landing-workflow {
