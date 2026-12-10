@@ -75,7 +75,7 @@ export function ModalDialog({
         // Only a click on the dimmed area itself, not one that started inside the dialog.
         if (role === 'dialog' && event.target === event.currentTarget) dismiss.current();
       }}
-      className={`fixed inset-0 z-50 flex justify-center bg-black/40 p-4 ${top ? 'items-start pt-[12vh]' : 'items-center'}`}
+      className={`app-dialog-backdrop fixed inset-0 z-50 flex justify-center bg-black/40 p-4 ${top ? 'items-start pt-[12vh]' : 'items-center'}`}
     >
       <div
         ref={panel}
@@ -83,7 +83,7 @@ export function ModalDialog({
         aria-modal="true"
         aria-label={label}
         onKeyDown={onKeyDown}
-        className={`card relative w-full p-5 shadow-md [&>p:first-child]:pr-10 [&_h2]:pr-10 ${wide ? 'max-w-xl' : 'max-w-md'}`}
+        className={`app-dialog-panel card relative w-full p-5 shadow-md [&>p:first-child]:pr-10 [&_h2]:pr-10 ${wide ? 'max-w-xl' : 'max-w-md'}`}
       >
         {children}
         <button

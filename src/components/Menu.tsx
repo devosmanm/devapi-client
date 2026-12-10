@@ -102,7 +102,7 @@ export function Menu({
           aria-label={label}
           onKeyDown={onPanelKeyDown}
           onClick={() => setOpen(false)}
-          className={`absolute z-30 mt-1 flex w-44 flex-col rounded-lg border border-line bg-surface p-1 text-sm shadow-md ${
+          className={`app-menu-panel absolute z-30 mt-1 flex w-44 flex-col rounded-lg border border-line bg-surface p-1 text-sm shadow-md ${
             align === 'right' ? 'right-0' : 'left-0'
           }`}
         >

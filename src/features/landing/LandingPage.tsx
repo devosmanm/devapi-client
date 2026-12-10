@@ -454,19 +454,19 @@ export function LandingPage() {
                 title="Bring your existing requests along"
                 description="Import a supported Postman collection or cURL command, then review the result."
               />
-              <ol className="landing-steps">
-                <li data-reveal>
-                  <span>1</span>
+              <ol className="landing-steps" data-reveal>
+                <li>
+                  <span className="landing-step-number">1</span>
                   <h3>Export</h3>
                   <p>Save your Postman collection as Collection v2.1, or copy a cURL command.</p>
                 </li>
-                <li data-reveal>
-                  <span>2</span>
+                <li>
+                  <span className="landing-step-number">2</span>
                   <h3>Import</h3>
                   <p>Choose the matching import action in DevAPI Studio and provide the input.</p>
                 </li>
-                <li data-reveal>
-                  <span>3</span>
+                <li>
+                  <span className="landing-step-number">3</span>
                   <h3>Review</h3>
                   <p>Check what was added and what still needs your attention.</p>
                 </li>
