@@ -20,7 +20,7 @@ describe('authentication screens', () => {
     });
     renderApp('/');
     expect(
-      await screen.findByRole('heading', { name: /Build, send and understand APIs/ }),
+      await screen.findByRole('heading', { name: /Send requests\.Trust the results\./ }),
     ).toBeTruthy();
   });
 

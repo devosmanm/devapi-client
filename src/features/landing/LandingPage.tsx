@@ -1,117 +1,193 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import './landing.css';
 
-const frictionPoints = [
-  {
-    title: 'Requests in too many places',
-    before: 'Important calls disappear into notes, chats and old tabs.',
-    after: 'Keep saved requests together in searchable collections and folders.',
-  },
-  {
-    title: 'Environments edited by hand',
-    before: 'Changing servers means changing the same address again and again.',
-    after: 'Use variables in requests and switch between saved environments.',
-  },
-  {
-    title: 'Answers checked from memory',
-    before: 'Re-reading a response makes it easy to miss a change.',
-    after: 'Keep request history and rerun a collection when you need to check it again.',
-  },
-  {
-    title: 'Imports that need a second look',
-    before: 'Moving an existing collection should not be a guessing game.',
-    after: 'Import cURL or Postman data and review what the app can bring across.',
-  },
-];
-
-const features = [
+const featureCards = [
   {
     icon: 'request',
-    title: 'Build and send requests',
+    title: 'Request builder',
     description:
-      'Choose a method, URL, query parameters, headers, body and authentication. Inspect the response without leaving the workspace.',
-    preview: 'GET  {{baseUrl}}/products',
-    detail: 'Status · duration · headers · body',
+      'Configure a method, URL, query parameters, headers, body and authentication in one place.',
+    flow: ['Method', 'Address', 'Send'],
+  },
+  {
+    icon: 'response',
+    title: 'Response viewer',
+    description:
+      'Inspect status, duration, size, headers and a readable response body after a request.',
+    flow: ['Status', 'Headers', 'Body'],
   },
   {
     icon: 'organize',
-    title: 'Keep work organized',
+    title: 'Collections and folders',
+    description: 'Group related requests, find them again and open several in workspace tabs.',
+    flow: ['Collection', 'Folder', 'Request'],
+  },
+  {
+    icon: 'environment',
+    title: 'Environments and variables',
     description:
-      'Save requests in collections and folders, open them in tabs, and use environments to reuse values across a project.',
-    preview: 'Store API  /  Products  /  List',
-    detail: 'Collections · folders · environments',
+      'Reuse request values across development and production without editing every URL.',
+    flow: ['Variable', 'Environment', 'Request'],
   },
   {
     icon: 'docs',
-    title: 'Work with API documentation',
+    title: 'API documentation',
     description:
       'Import and export OpenAPI specifications, then read API reference documentation in the workspace.',
-    preview: 'OpenAPI 3.1',
-    detail: 'Import · review · reference · export',
+    flow: ['OpenAPI', 'Review', 'Reference'],
   },
   {
     icon: 'history',
-    title: 'Review and repeat',
+    title: 'Import, history and runner',
     description:
-      'Look back through request history or run a collection and see how each request went.',
-    preview: '3 requests · 2 passed · 1 failed',
-    detail: 'History · collection runner',
+      'Bring in cURL or Postman requests, revisit previous calls and run a collection again.',
+    flow: ['Import', 'Review', 'Repeat'],
   },
 ];
 
-const included: { group: string; rows: [string, string][] }[] = [
+const workflow = [
   {
-    group: 'Build and inspect',
-    rows: [
-      ['Request builder', 'Common HTTP methods, parameters, headers, bodies and authentication.'],
-      ['Response viewer', 'Status, duration, size, headers and a readable response body.'],
-      ['Request history', 'Review previous requests and their responses.'],
+    title: 'Create',
+    description: 'Start a collection for a project and add a request.',
+  },
+  {
+    title: 'Compose',
+    description: 'Set the method, address and the details your API needs.',
+  },
+  {
+    title: 'Send',
+    description: 'Read the response status, timing, headers and body.',
+  },
+  {
+    title: 'Organize',
+    description: 'Save related requests and reuse environment values.',
+  },
+  {
+    title: 'Repeat',
+    description: 'Run a collection or folder when you need to check it again.',
+  },
+];
+
+const problemRows = [
+  {
+    problem: 'Requests live in notes, chats and old tabs.',
+    solution: 'Collections and folders keep project requests together and searchable.',
+    flow: ['Collection', 'Folder', 'Request'],
+  },
+  {
+    problem: 'Every environment means editing addresses by hand.',
+    solution: 'Use variables in a request and select the environment whose values you need.',
+    flow: ['Variable', 'Environment', 'Send'],
+  },
+  {
+    problem: 'Answers are checked by eye, every time.',
+    solution: 'Review past responses or run a collection and see how each request went.',
+    flow: ['Send', 'Review', 'Repeat'],
+  },
+  {
+    problem: 'Tokens end up pasted where they should not be.',
+    solution: 'Saved secrets are encrypted, masked and not returned to the browser.',
+    flow: ['Secret', 'Encrypted', 'Masked'],
+  },
+];
+
+const personas = [
+  {
+    id: 'developers',
+    label: 'Developers',
+    title: 'Check an endpoint while you build it',
+    points: [
+      'Compose a request and inspect its response without switching tools.',
+      'Reuse development and production values with environments.',
+      'Import a cURL command from the documentation you are reading.',
+    ],
+    sample: [
+      ['GET', '{{baseUrl}}/users/1'],
+      ['Environment', 'development'],
+      ['Response', 'Status, duration and body'],
     ],
   },
   {
-    group: 'Organize and reuse',
-    rows: [
-      ['Collections and folders', 'Save related requests together and find them again.'],
-      ['Environments', 'Reuse variables across requests and switch the selected environment.'],
-      ['Imports', 'Bring in cURL commands and Postman Collection v2.1 files.'],
+    id: 'qa-testers',
+    label: 'QA testers',
+    title: 'Make manual API checks repeatable',
+    points: [
+      'Keep related requests in a collection or folder.',
+      'Run a collection in order and review each request result.',
+      'Revisit request history and response details between runs.',
+    ],
+    sample: [
+      ['Collection', 'Shop API'],
+      ['Run', '4 requests'],
+      ['Report', 'Passed and failed requests'],
     ],
   },
   {
-    group: 'Document and run',
-    rows: [
-      ['OpenAPI', 'Import, export and read OpenAPI 3.1 documentation.'],
-      ['Collection runner', 'Run requests in a collection or folder and review the results.'],
+    id: 'learners',
+    label: 'Learners',
+    title: 'See how HTTP APIs behave',
+    points: [
+      'Try approved practice APIs when the deployment trial is enabled.',
+      'See response status, headers and body together.',
+      'Find plain-language help next to the workflow.',
+    ],
+    sample: [
+      ['Request', 'GET /posts'],
+      ['Response', 'Status · headers · body'],
+      ['Next', 'Save it in a collection'],
     ],
   },
 ];
 
-const safetyFeatures = [
+const safetyPoints = [
   {
     icon: 'lock',
-    title: 'Secrets are handled carefully',
+    title: 'Secrets stay secret.',
     description:
-      'Secret values are encrypted when stored, shown masked, and are not returned to the browser after saving.',
+      'Saved tokens and secret variables are encrypted, shown masked and never returned to your browser.',
+  },
+  {
+    icon: 'response',
+    title: 'Sign-in has safeguards.',
+    description:
+      'Confirm your email address and use an emailed code when two-step sign-in is enabled.',
   },
   {
     icon: 'shield',
-    title: 'Sending has boundaries',
+    title: 'Not an open proxy.',
     description:
-      'Requests to loopback and private network addresses are blocked, with limits on how requests and responses are handled.',
+      'Requests to private, loopback and cloud metadata destinations are blocked, with limits on time and size.',
   },
   {
-    icon: 'person',
-    title: 'Your workspace is private',
-    description: 'Workspace ownership is checked by the server for protected data and actions.',
+    icon: 'account',
+    title: 'Your work is yours.',
+    description:
+      'Protected workspace actions are checked by the server, not just hidden in the page.',
+  },
+];
+
+const helpTopics = [
+  {
+    title: 'Send your first request',
+    description: 'Create a collection, add a request and inspect the response.',
+  },
+  {
+    title: 'Import from cURL',
+    description: 'Paste a command and review the request before sending it.',
+  },
+  {
+    title: 'Environments and variables',
+    description: 'Reuse values in one request across different environments.',
   },
 ];
 
 const questions = [
   {
-    question: 'What can I try before using my own API?',
+    question: 'What can I try during the public trial?',
     answer:
-      'When the public trial is enabled, new accounts can send up to 20 requests during a 15-minute window to approved practice APIs such as JSONPlaceholder, httpbin and Postman Echo. Trial requests do not follow redirects.',
+      'When the trial is enabled for this deployment, new accounts can send up to 20 requests during a 15-minute window to approved practice APIs such as JSONPlaceholder, httpbin and Postman Echo. Trial requests do not follow redirects.',
   },
   {
     question: 'Can I send requests to localhost or a private network?',
@@ -121,7 +197,12 @@ const questions = [
   {
     question: 'Can I import a Postman collection?',
     answer:
-      'Yes. Import a Postman Collection v2.1 file and review the imported items. Collection scripts are not run or saved.',
+      'Yes. Import a Postman Collection v2.1 file or a cURL command, then review the imported items. Collection scripts are not run or saved.',
+  },
+  {
+    question: 'Why do I need to confirm my email address?',
+    answer:
+      'Email confirmation helps verify the address and lets the app send sign-in codes and password-reset links.',
   },
   {
     question: 'What happens to saved secrets?',
@@ -131,7 +212,7 @@ const questions = [
   {
     question: 'Are my API documents public?',
     answer:
-      'No. API documentation in the workspace is private; public documentation hosting is not part of this app.',
+      'No. API documentation in the workspace is private. Public documentation hosting is not part of this app.',
   },
 ];
 
@@ -152,16 +233,32 @@ function Brand({ footer = false }: { footer?: boolean }) {
 
 function Icon({ name }: { name: string }) {
   let shape;
+
   switch (name) {
     case 'request':
       shape = <path d="m4 12 16-8-6 16-3-7z" />;
+      break;
+    case 'response':
+      shape = (
+        <>
+          <path d="M4 5h16M4 12h16M4 19h10" />
+          <circle cx="18" cy="19" r="2" />
+        </>
+      );
       break;
     case 'organize':
       shape = (
         <>
           <path d="m12 3 9 5-9 5-9-5z" />
-          <path d="m3 13 9 5 9-5" />
-          <path d="m3 17 9 5 9-5" />
+          <path d="m3 13 9 5 9-5M3 17l9 5 9-5" />
+        </>
+      );
+      break;
+    case 'environment':
+      shape = (
+        <>
+          <path d="m12 3 9 5-9 5-9-5z" />
+          <path d="m3 12 9 5 9-5M3 16l9 5 9-5" />
         </>
       );
       break;
@@ -197,11 +294,18 @@ function Icon({ name }: { name: string }) {
         </>
       );
       break;
-    default:
+    case 'account':
       shape = (
         <>
           <circle cx="12" cy="8" r="4" />
           <path d="M4 21a8 8 0 0 1 16 0" />
+        </>
+      );
+      break;
+    default:
+      shape = (
+        <>
+          <path d="M12 5v14M5 12h14" />
         </>
       );
   }
@@ -214,7 +318,7 @@ function Icon({ name }: { name: string }) {
       stroke="currentColor"
       strokeLinecap="round"
       strokeLinejoin="round"
-      strokeWidth="1.7"
+      strokeWidth="1.8"
       viewBox="0 0 24 24"
     >
       {shape}
@@ -223,28 +327,33 @@ function Icon({ name }: { name: string }) {
 }
 
 function SectionHeading({
+  eyebrow,
   title,
   description,
   headingId,
+  align = 'center',
 }: {
+  eyebrow?: string;
   title: string;
   description?: string;
   headingId?: string;
+  align?: 'center' | 'left';
 }) {
   return (
-    <div className="landing-section-heading" data-reveal>
+    <div
+      className={`landing-section-heading${align === 'left' ? ' landing-section-heading-left' : ''}`}
+      data-reveal
+    >
+      {eyebrow && <p className="landing-eyebrow">{eyebrow}</p>}
       <h2 id={headingId}>{title}</h2>
-      {description && <p>{description}</p>}
+      {description && <p className="landing-section-description">{description}</p>}
     </div>
   );
 }
 
 function ProductPreview() {
   return (
-    <div
-      className="landing-preview"
-      aria-label="Illustration of the DevAPI Studio request workspace"
-    >
+    <figure className="landing-preview">
       <div className="landing-preview-window" aria-hidden="true">
         <div className="landing-window-bar">
           <span className="landing-window-dots">
@@ -290,6 +399,7 @@ function ProductPreview() {
               <span>Headers</span>
               <span>Auth</span>
               <span>Body</span>
+              <span>Settings</span>
             </div>
             <div className="landing-response">
               <div className="landing-response-meta">
@@ -316,29 +426,237 @@ function ProductPreview() {
           </div>
         </div>
       </div>
-      <p className="landing-preview-caption">A focused workspace for the full request lifecycle</p>
-    </div>
+      <figcaption className="landing-caption">
+        Illustration of a request and its response in DevAPI Studio.
+      </figcaption>
+    </figure>
+  );
+}
+
+function RunReportPreview() {
+  return (
+    <figure className="landing-run-figure" data-reveal>
+      <div className="landing-run-window" aria-hidden="true">
+        <aside className="landing-run-sidebar">
+          <b>Collections</b>
+          <span className="landing-run-collection">⌄ Shop API</span>
+          <span className="landing-run-item landing-run-item-active">
+            <i>GET</i> List products
+          </span>
+          <span className="landing-run-item">
+            <i className="landing-post">POST</i> Add to cart
+          </span>
+          <span className="landing-run-item">
+            <i>GET</i> Order status
+          </span>
+          <span className="landing-run-item">▸ Auth</span>
+        </aside>
+        <div className="landing-run-content">
+          <h3>Run: Shop API</h3>
+          <div className="landing-run-summary">
+            <span className="landing-run-success">3 passed</span>
+            <span className="landing-run-failure">1 failed</span>
+            <span>412 ms</span>
+          </div>
+          <ul className="landing-run-results">
+            <li>
+              <span><i>GET</i> List products</span>
+              <b className="landing-run-success">Passed</b>
+            </li>
+            <li>
+              <span><i className="landing-post">POST</i> Add to cart</span>
+              <b className="landing-run-success">Passed</b>
+            </li>
+            <li>
+              <span><i>GET</i> Order status</span>
+              <b className="landing-run-failure">Failed</b>
+            </li>
+            <li>
+              <span><i>GET</i> Health</span>
+              <b className="landing-run-success">Passed</b>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <figcaption className="landing-caption">
+        Example collection run with sample request names.
+      </figcaption>
+    </figure>
+  );
+}
+
+function SafetyIllustration() {
+  return (
+    <svg
+      aria-label="Illustration of protected API credentials and request safeguards"
+      className="landing-side-illustration landing-safety-art"
+      role="img"
+      viewBox="0 0 480 300"
+    >
+      <defs>
+        <linearGradient id="landing-shield-gradient" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0" stopColor="#7773ff" />
+          <stop offset="1" stopColor="#4d49b7" />
+        </linearGradient>
+      </defs>
+      <circle cx="238" cy="151" r="132" fill="#171620" />
+      <circle cx="238" cy="151" r="107" fill="none" stroke="#282633" strokeDasharray="3 9" />
+      <rect
+        x="28"
+        y="72"
+        width="296"
+        height="170"
+        rx="16"
+        fill="#191824"
+        stroke="#393644"
+        strokeWidth="2"
+      />
+      <path d="M29 112h294" stroke="#393644" strokeWidth="2" />
+      <circle cx="51" cy="92" r="4" fill="#7773ff" />
+      <circle cx="66" cy="92" r="4" fill="#514f63" />
+      <circle cx="81" cy="92" r="4" fill="#514f63" />
+      <text x="104" y="96" fill="#b8b6c8" fontFamily="sans-serif" fontSize="11">
+        ENVIRONMENT SECRET
+      </text>
+      <rect x="48" y="132" width="254" height="82" rx="9" fill="#0E0D16" stroke="#393644" />
+      <text x="65" y="159" fill="#9a98aa" fontFamily="sans-serif" fontSize="11">
+        API TOKEN
+      </text>
+      <text
+        x="65"
+        y="187"
+        fill="#f5f4fa"
+        fontFamily="monospace"
+        fontSize="16"
+        letterSpacing="2"
+      >
+        ••••••••••••••
+      </text>
+      <path
+        d="m370 35 73 27v63c0 52-30 87-73 111-43-24-73-59-73-111V62z"
+        fill="url(#landing-shield-gradient)"
+        stroke="#aaa7ff"
+        strokeWidth="2"
+      />
+      <path
+        d="m337 124 22 22 45-49"
+        fill="none"
+        stroke="#fff"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="9"
+      />
+      <circle cx="436" cy="219" r="22" fill="#171620" stroke="#393644" strokeWidth="2" />
+      <path
+        d="M436 211v17m-8-9h16"
+        fill="none"
+        stroke="#aaa7ff"
+        strokeLinecap="round"
+        strokeWidth="2"
+      />
+    </svg>
+  );
+}
+
+function QuestionsIllustration() {
+  return (
+    <svg
+      aria-label="Illustration of frequently asked questions and help topics"
+      className="landing-side-illustration landing-questions-art"
+      role="img"
+      viewBox="0 0 420 360"
+    >
+      <circle cx="210" cy="180" r="158" fill="#171620" />
+      <circle cx="210" cy="180" r="128" fill="none" stroke="#282633" strokeDasharray="3 9" />
+      <rect
+        x="64"
+        y="48"
+        width="276"
+        height="258"
+        rx="18"
+        fill="#191824"
+        stroke="#393644"
+        strokeWidth="2"
+      />
+      <path d="M65 98h274" stroke="#393644" strokeWidth="2" />
+      <circle cx="88" cy="74" r="4" fill="#7773ff" />
+      <circle cx="103" cy="74" r="4" fill="#514f63" />
+      <circle cx="118" cy="74" r="4" fill="#514f63" />
+      <text x="83" y="129" fill="#9a98aa" fontFamily="sans-serif" fontSize="10" letterSpacing="1.5">
+        DEVAPI HELP
+      </text>
+      <text x="83" y="160" fill="#f5f4fa" fontFamily="sans-serif" fontSize="18" fontWeight="700">
+        Good to know
+      </text>
+      <rect x="82" y="179" width="240" height="38" rx="8" fill="#22212d" />
+      <circle cx="101" cy="198" r="9" fill="#4d49b7" />
+      <text x="98" y="202" fill="#fff" fontFamily="sans-serif" fontSize="11" fontWeight="700">
+        ?
+      </text>
+      <path d="M120 195h132m-132 7h86" stroke="#b8b6c8" strokeLinecap="round" strokeWidth="3" />
+      <path d="m298 194 5 5 9-10" fill="none" stroke="#56d39a" strokeLinecap="round" strokeWidth="2" />
+      <rect x="82" y="229" width="240" height="38" rx="8" fill="#22212d" />
+      <circle cx="101" cy="248" r="9" fill="#4d49b7" />
+      <text x="98" y="252" fill="#fff" fontFamily="sans-serif" fontSize="11" fontWeight="700">
+        ?
+      </text>
+      <path d="M120 245h145m-145 7h103" stroke="#b8b6c8" strokeLinecap="round" strokeWidth="3" />
+      <path d="m298 244 5 5 9-10" fill="none" stroke="#56d39a" strokeLinecap="round" strokeWidth="2" />
+      <circle cx="350" cy="94" r="34" fill="#4d49b7" stroke="#aaa7ff" strokeWidth="2" />
+      <path
+        d="M341 86a10 10 0 1 1 17 7c-5 4-8 5-8 11m0 9v1"
+        fill="none"
+        stroke="#fff"
+        strokeLinecap="round"
+        strokeWidth="3"
+      />
+      <circle cx="69" cy="281" r="14" fill="#0E0D16" stroke="#393644" strokeWidth="2" />
+      <path d="m63 281 4 4 8-9" fill="none" stroke="#56d39a" strokeLinecap="round" strokeWidth="2" />
+    </svg>
   );
 }
 
 export function LandingPage() {
+  const [activePersona, setActivePersona] = useState(0);
+  const [openQuestion, setOpenQuestion] = useState<string | null>(null);
+  const personaTabs = useRef<Array<HTMLButtonElement | null>>([]);
+
   useEffect(() => {
     const page = document.querySelector<HTMLElement>('.landing-page');
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    if (!page || reduceMotion || !('IntersectionObserver' in window)) return;
+    if (!page) return;
 
+    const reduceMotion =
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const revealElements = page.querySelectorAll<HTMLElement>('[data-reveal]');
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -5% 0px' },
-    );
+    let observer: IntersectionObserver | undefined;
+    if (!reduceMotion && 'IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-visible');
+            observer?.unobserve(entry.target);
+          });
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+      );
+    }
+
+    if (observer) {
+      page.classList.add('landing-motion-ready');
+      revealElements.forEach((element) => observer.observe(element));
+    }
+
+    const header = page.querySelector<HTMLElement>('.landing-header');
+    const progress = page.querySelector<HTMLElement>('.landing-progress');
+    const navLinks = Array.from(page.querySelectorAll<HTMLAnchorElement>('.landing-nav a'));
+    const navSections = navLinks.flatMap((link) => {
+      const section = page.querySelector<HTMLElement>(link.hash);
+      return section ? [{ link, section }] : [];
+    });
+
     const revealPassedElements = () => {
+      if (!observer) return;
       revealElements.forEach((element) => {
         if (element.getBoundingClientRect().top > window.innerHeight) return;
         element.classList.add('is-visible');
@@ -346,33 +664,87 @@ export function LandingPage() {
       });
     };
 
-    page.classList.add('landing-motion-ready');
-    revealElements.forEach((element) => observer.observe(element));
-    window.addEventListener('scroll', revealPassedElements, { passive: true });
-    window.addEventListener('resize', revealPassedElements);
+    const updateScrollState = () => {
+      header?.classList.toggle('is-scrolled', window.scrollY > 8);
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      progress?.style.setProperty(
+        '--landing-progress',
+        String(maxScroll > 0 ? Math.min(1, window.scrollY / maxScroll) : 0),
+      );
+
+      let activeHash = '';
+      navSections.forEach(({ link, section }) => {
+        const bounds = section.getBoundingClientRect();
+        if (bounds.top <= 120 && bounds.bottom > 120) activeHash = link.hash;
+      });
+      navLinks.forEach((link) => {
+        if (link.hash === activeHash) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+
+    const handleScroll = () => {
+      revealPassedElements();
+      updateScrollState();
+    };
+
+    const revealForPrint = () => {
+      revealElements.forEach((element) => element.classList.add('is-visible'));
+    };
+
+    updateScrollState();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll);
+    window.addEventListener('beforeprint', revealForPrint);
 
     return () => {
-      window.removeEventListener('scroll', revealPassedElements);
-      window.removeEventListener('resize', revealPassedElements);
-      observer.disconnect();
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      window.removeEventListener('beforeprint', revealForPrint);
+      observer?.disconnect();
       page.classList.remove('landing-motion-ready');
     };
   }, []);
+
+  const handlePersonaKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    currentIndex: number,
+  ) => {
+    let nextIndex: number | undefined;
+
+    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % personas.length;
+    if (event.key === 'ArrowLeft') {
+      nextIndex = (currentIndex + personas.length - 1) % personas.length;
+    }
+    if (event.key === 'Home') nextIndex = 0;
+    if (event.key === 'End') nextIndex = personas.length - 1;
+
+    if (nextIndex === undefined) return;
+    event.preventDefault();
+    setActivePersona(nextIndex);
+    personaTabs.current[nextIndex]?.focus();
+  };
+
+  const selectedPersona = personas[activePersona];
+  if (!selectedPersona) {
+    throw new Error('The active landing-page audience tab is out of range.');
+  }
 
   return (
     <div className="landing-page" id="top">
       <a className="landing-skip" href="#landing-main">
         Skip to the main content
       </a>
+
       <header className="landing-header">
         <div className="landing-header-inner">
           <Brand />
           <nav className="landing-nav" aria-label="Page sections">
-            <a href="#why">Why DevAPI</a>
             <a href="#features">Features</a>
-            <a href="#included">What’s included</a>
+            <a href="#workflow">Workflow</a>
+            <a href="#who">Who it is for</a>
             <a href="#safety">Safety</a>
-            <a href="#faq">FAQ</a>
+            <a href="#faq">Questions</a>
           </nav>
           <div className="landing-header-actions">
             <ThemeToggle />
@@ -384,62 +756,76 @@ export function LandingPage() {
             </Link>
           </div>
         </div>
+        <div className="landing-progress" aria-hidden="true" />
       </header>
 
       <main id="landing-main">
-        <section className="landing-hero">
-          <div className="landing-container">
+        <section className="landing-band landing-hero" aria-labelledby="landing-title">
+          <div className="landing-container landing-hero-grid">
             <div className="landing-hero-copy">
-              <p className="landing-eyebrow">
-                <span aria-hidden="true" /> API work, in one workspace
-              </p>
-              <h1>
-                Build, send and understand APIs <span>in one workspace.</span>
+              <h1 id="landing-title">
+                Send requests.
+                <br />
+                <em>Trust the results.</em>
               </h1>
               <p className="landing-lead">
-                Compose a request, inspect the response, and keep the work organized so you can pick
-                it up again when something changes.
+                DevAPI Studio is a web workspace for building, sending and testing HTTP API
+                requests. Organize your work, inspect each response and repeat a request when
+                something changes.
               </p>
               <div className="landing-hero-actions">
                 <Link
                   className="landing-button landing-button-primary landing-button-large"
                   to="/register"
                 >
-                  Create an account <span aria-hidden="true">→</span>
+                  Create an account <span className="landing-arrow" aria-hidden="true">→</span>
                 </Link>
                 <a
                   className="landing-button landing-button-secondary landing-button-large"
-                  href="#features"
+                  href="#workflow"
                 >
-                  Explore the features
+                  See the workflow
                 </a>
               </div>
               <p className="landing-hero-note">
-                When the public trial is enabled, new accounts can try Send on approved practice
-                APIs for 15 minutes, up to 20 requests.
+                Nothing to install. When enabled for this deployment, new accounts can try Send on
+                approved practice APIs for 15 minutes and up to 20 requests. Trial requests do not
+                follow redirects.
               </p>
+              <p className="landing-chips-label">What you can do</p>
+              <ul className="landing-chips" aria-label="DevAPI Studio features">
+                <li>Requests</li>
+                <li>Collections</li>
+                <li>Environments</li>
+                <li>Request history</li>
+                <li>Collection runner</li>
+                <li>cURL and Postman import</li>
+              </ul>
             </div>
             <ProductPreview />
           </div>
         </section>
 
-        <section className="landing-section" id="why">
+        <section className="landing-section" id="features" aria-labelledby="features-heading">
           <div className="landing-container">
             <SectionHeading
-              title="Less hunting. More useful feedback."
-              description="Keep the everyday parts of API work close together."
+              eyebrow="Features"
+              headingId="features-heading"
+              title="Six tools, one workspace"
+              description="Compose a request, read the response and keep what you will need again."
             />
-            <ul className="landing-friction-grid">
-              {frictionPoints.map((point) => (
-                <li className="landing-card landing-friction-card" data-reveal key={point.title}>
+            <ul className="landing-feature-grid">
+              {featureCards.map((feature) => (
+                <li className="landing-card landing-feature-card" data-reveal key={feature.title}>
                   <span className="landing-card-icon">
-                    <Icon name="organize" />
+                    <Icon name={feature.icon} />
                   </span>
-                  <h3>{point.title}</h3>
-                  <p className="landing-before">{point.before}</p>
-                  <p className="landing-after">
-                    <span aria-hidden="true">✓</span>
-                    {point.after}
+                  <h3>{feature.title}</h3>
+                  <p>{feature.description}</p>
+                  <p className="landing-flow" aria-hidden="true">
+                    {feature.flow.map((step) => (
+                      <span key={step}>{step}</span>
+                    ))}
                   </p>
                 </li>
               ))}
@@ -447,160 +833,273 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="landing-section landing-section-alt" id="migrate">
+        <section
+          className="landing-section landing-band landing-workflow"
+          id="workflow"
+          aria-labelledby="workflow-heading"
+        >
           <div className="landing-container">
-            <div className="landing-migration">
-              <SectionHeading
-                title="Bring your existing requests along"
-                description="Import a supported Postman collection or cURL command, then review the result."
-              />
-              <ol className="landing-steps" data-reveal>
+            <SectionHeading
+              align="left"
+              eyebrow="The workflow"
+              headingId="workflow-heading"
+              title="One connected flow, from first request to repeatable work"
+            />
+            <ol className="landing-journey" data-reveal>
+              {workflow.map((step, index) => (
+                <li data-number={`0${index + 1}`} key={step.title}>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="landing-section" id="why" aria-labelledby="why-heading">
+          <div className="landing-container">
+            <SectionHeading
+              eyebrow="Why use it"
+              headingId="why-heading"
+              title="Less hunting. More checking."
+              description="Everyday API-work friction, and how one workspace helps."
+            />
+            <div className="landing-rows-heading" aria-hidden="true">
+              <span />
+              <span>The problem</span>
+              <span>How DevAPI helps</span>
+              <span>The flow</span>
+            </div>
+            <ol className="landing-rows">
+              {problemRows.map((row, index) => (
+                <li className="landing-problem-row" data-reveal key={row.problem}>
+                  <span className="landing-row-number" aria-hidden="true">
+                    {`0${index + 1}`}
+                  </span>
+                  <h3>{row.problem}</h3>
+                  <p>{row.solution}</p>
+                  <p className="landing-flow" aria-hidden="true">
+                    {row.flow.map((step) => (
+                      <span key={step}>{step}</span>
+                    ))}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="landing-section landing-band" id="app" aria-labelledby="app-heading">
+          <div className="landing-container landing-split">
+            <div data-reveal>
+              <p className="landing-eyebrow">In the app</p>
+              <h2 className="landing-band-heading" id="app-heading">
+                From scattered to organized
+              </h2>
+              <ul className="landing-ticks">
                 <li>
-                  <span className="landing-step-number">1</span>
-                  <h3>Export</h3>
-                  <p>Save your Postman collection as Collection v2.1, or copy a cURL command.</p>
+                  <Icon name="response" />
+                  <span>
+                    <strong>Every project in its place.</strong> Collections, folders and requests
+                    in a tree you can search.
+                  </span>
                 </li>
                 <li>
-                  <span className="landing-step-number">2</span>
-                  <h3>Import</h3>
-                  <p>Choose the matching import action in DevAPI Studio and provide the input.</p>
+                  <Icon name="history" />
+                  <span>
+                    <strong>Every run on record.</strong> Review the outcome for each request in a
+                    collection run.
+                  </span>
                 </li>
                 <li>
-                  <span className="landing-step-number">3</span>
-                  <h3>Review</h3>
-                  <p>Check what was added and what still needs your attention.</p>
+                  <Icon name="history" />
+                  <span>
+                    <strong>History you can look back at.</strong> Revisit a request and its
+                    response details.
+                  </span>
                 </li>
-              </ol>
-              <ul className="landing-import-notes" data-reveal>
-                <li>Postman Collection v2.1</li>
-                <li>cURL commands</li>
-                <li>Imported scripts are never executed</li>
               </ul>
             </div>
+            <RunReportPreview />
           </div>
         </section>
 
-        <section className="landing-section" id="features">
+        <section className="landing-section" id="who" aria-labelledby="who-heading">
           <div className="landing-container">
             <SectionHeading
-              title="Everything around a request"
-              description="Move from a single call to organized, repeatable API work."
+              eyebrow="Who it is for"
+              headingId="who-heading"
+              title="Built for the way you work"
             />
-            <ul className="landing-feature-grid">
-              {features.map((feature) => (
-                <li className="landing-card landing-feature-card" data-reveal key={feature.title}>
-                  <span className="landing-card-icon">
-                    <Icon name={feature.icon} />
-                  </span>
-                  <h3>{feature.title}</h3>
-                  <p>{feature.description}</p>
-                  <div className="landing-feature-preview">
-                    <span>{feature.preview}</span>
-                    <small>{feature.detail}</small>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section className="landing-section landing-section-alt" id="included">
-          <div className="landing-container">
-            <SectionHeading
-              title="What’s included"
-              description="A clear overview of the tools available in DevAPI Studio."
-            />
-            <div className="landing-table-wrap" data-reveal>
-              <table className="landing-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Area</th>
-                    <th scope="col">What you can do</th>
-                  </tr>
-                </thead>
-                {included.map((group) => (
-                  <tbody key={group.group}>
-                    <tr className="landing-table-group">
-                      <th colSpan={2} scope="rowgroup">
-                        {group.group}
-                      </th>
-                    </tr>
-                    {group.rows.map(([name, description]) => (
-                      <tr key={name}>
-                        <th scope="row">{name}</th>
-                        <td>{description}</td>
-                      </tr>
-                    ))}
-                  </tbody>
+            <div className="landing-tabs-area" data-reveal>
+              <div className="landing-tablist" role="tablist" aria-label="Choose who the app is for">
+                {personas.map((persona, index) => (
+                  <button
+                    aria-controls={`persona-panel-${persona.id}`}
+                    aria-selected={activePersona === index}
+                    className="landing-tab"
+                    id={`persona-tab-${persona.id}`}
+                    key={persona.id}
+                    onClick={() => setActivePersona(index)}
+                    onKeyDown={(event) => handlePersonaKeyDown(event, index)}
+                    ref={(element) => {
+                      personaTabs.current[index] = element;
+                    }}
+                    role="tab"
+                    tabIndex={activePersona === index ? 0 : -1}
+                    type="button"
+                  >
+                    {persona.label}
+                  </button>
                 ))}
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <section className="landing-section" id="safety">
-          <div className="landing-container">
-            <SectionHeading
-              title="Careful with credentials and destinations"
-              description="An API workspace handles sensitive values and sends requests on your behalf. The safeguards matter."
-            />
-            <ul className="landing-safety-grid">
-              {safetyFeatures.map((feature) => (
-                <li className="landing-card landing-safety-card" data-reveal key={feature.title}>
-                  <span className="landing-card-icon">
-                    <Icon name={feature.icon} />
-                  </span>
-                  <h3>{feature.title}</h3>
-                  <p>{feature.description}</p>
-                </li>
-              ))}
-            </ul>
-            <div className="landing-safety-note" data-reveal>
-              <strong>Designed for public APIs</strong>
-              <p>
-                Requests to localhost and private networks are intentionally unavailable. The trial
-                is limited to approved practice API hosts.
-              </p>
+              </div>
+              <div
+                aria-labelledby={`persona-tab-${selectedPersona.id}`}
+                className="landing-persona-panel"
+                id={`persona-panel-${selectedPersona.id}`}
+                key={selectedPersona.id}
+                role="tabpanel"
+                tabIndex={0}
+              >
+                <div className="landing-persona-grid">
+                  <div>
+                    <h3>{selectedPersona.title}</h3>
+                    <ul className="landing-ticks">
+                      {selectedPersona.points.map((point) => (
+                        <li key={point}>
+                          <Icon name="response" />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="landing-sample" aria-hidden="true">
+                    {selectedPersona.sample.map(([label, value]) => (
+                      <p key={label}>
+                        <span>{label}</span>
+                        <b>{value}</b>
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
         <section
-          aria-labelledby="faq-heading"
-          className="landing-section landing-section-alt"
-          id="faq"
+          className="landing-section landing-band landing-safety"
+          id="safety"
+          aria-labelledby="safety-heading"
         >
-          <div className="landing-container landing-faq-container">
-            <SectionHeading headingId="faq-heading" title="Frequently asked questions" />
-            <div className="landing-faq">
-              {questions.map(({ question, answer }) => (
-                <details data-reveal key={question}>
-                  <summary>{question}</summary>
-                  <p>{answer}</p>
-                </details>
-              ))}
+          <div className="landing-container landing-split landing-safety-grid">
+            <div data-reveal>
+              <p className="landing-eyebrow">Safety</p>
+              <h2 className="landing-band-heading" id="safety-heading">
+                Careful with your keys, and with other people's servers
+              </h2>
+              <p className="landing-safety-intro">
+                An API tool handles tokens and sends requests on your behalf. The safeguards matter.
+              </p>
+              <ul className="landing-ticks">
+                {safetyPoints.map((point) => (
+                  <li key={point.title}>
+                    <Icon name={point.icon} />
+                    <span>
+                      <strong>{point.title}</strong> {point.description}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="landing-safety-visual" data-reveal>
+              <SafetyIllustration />
+              <aside className="landing-safety-note">
+                <h3>Made for public APIs</h3>
+                <p>
+                  Requests are sent from our server, so they can reach approved APIs on the public
+                  internet. Localhost and private-network destinations cannot be reached.
+                </p>
+              </aside>
             </div>
           </div>
         </section>
 
-        <section className="landing-cta-section">
+        <section className="landing-section" aria-labelledby="trial-heading">
           <div className="landing-container">
-            <div className="landing-cta" data-reveal>
-              <p className="landing-cta-kicker">Ready when you are</p>
-              <h2>Make your next API check easier to repeat.</h2>
-              <p>Create an account and start organizing your requests in one workspace.</p>
+            <div className="landing-trial-banner" data-reveal>
+              <div>
+                <p className="landing-trial-eyebrow">A safe place to start</p>
+                <h2 id="trial-heading">What could you try in 15 minutes?</h2>
+                <p className="landing-trial-description">
+                  When enabled for this deployment, new accounts can try Send on approved public
+                  practice APIs. Trial requests do not follow redirects.
+                </p>
+                <ul className="landing-trial-facts" aria-label="Trial limits when enabled">
+                  <li>15 minutes</li>
+                  <li>Up to 20 requests</li>
+                  <li>Approved practice APIs</li>
+                </ul>
+              </div>
               <Link
                 className="landing-button landing-button-light landing-button-large"
                 to="/register"
               >
-                Create an account <span aria-hidden="true">→</span>
+                Create an account <span className="landing-arrow" aria-hidden="true">→</span>
               </Link>
             </div>
           </div>
         </section>
+
+        <section className="landing-section landing-section-alt" id="help" aria-labelledby="help-heading">
+          <div className="landing-container">
+            <SectionHeading
+              eyebrow="Built-in help"
+              headingId="help-heading"
+              title="Learn it inside the app"
+              description="Plain-language topics sit one click away, next to the thing you are doing."
+            />
+            <ul className="landing-help-grid">
+              {helpTopics.map((topic) => (
+                <li className="landing-help-card" data-reveal key={topic.title}>
+                  <h3>{topic.title}</h3>
+                  <p>{topic.description}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section
+          className="landing-section landing-band landing-faq-section"
+          id="faq"
+          aria-labelledby="faq-heading"
+        >
+          <div className="landing-container landing-faq-layout">
+            <div className="landing-faq-container">
+              <SectionHeading eyebrow="Questions" headingId="faq-heading" title="Good to know" />
+              <div className="landing-faq">
+                {questions.map(({ question, answer }) => (
+                  <details key={question} open={openQuestion === question}>
+                    <summary
+                      onClick={(event) => {
+                        event.preventDefault();
+                        setOpenQuestion((current) => (current === question ? null : question));
+                      }}
+                    >
+                      {question}
+                    </summary>
+                    <p>{answer}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+            <QuestionsIllustration />
+          </div>
+        </section>
       </main>
 
-      <footer className="landing-footer">
+      <footer className="landing-footer landing-band">
         <div className="landing-container">
           <div className="landing-footer-grid">
             <div className="landing-footer-about">
@@ -610,7 +1109,8 @@ export function LandingPage() {
             <div>
               <h2>Product</h2>
               <a href="#features">Features</a>
-              <a href="#included">What’s included</a>
+              <a href="#workflow">Workflow</a>
+              <a href="#who">Who it is for</a>
             </div>
             <div>
               <h2>Trust</h2>
