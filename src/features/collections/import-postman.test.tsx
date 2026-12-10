@@ -32,7 +32,7 @@ async function openDialog(reply: MockReply = imported()) {
     [`GET ${WS}/collections`]: { body: { data: [] } },
     [`POST ${WS}/imports/postman`]: reply,
   });
-  renderApp('/');
+  renderApp('/dashboard');
   fireEvent.click(await screen.findByRole('button', { name: 'New' }));
   fireEvent.click(screen.getByRole('menuitem', { name: 'Import from Postman…' }));
   const dialog = await screen.findByRole('dialog', { name: 'Import from Postman' });

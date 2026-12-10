@@ -14,11 +14,21 @@ function fillAndSubmit(email: string, password: string, button: string) {
 }
 
 describe('authentication screens', () => {
-  it('sends a signed-out visitor to the login page', async () => {
+  it('shows the public landing page without requiring sign-in', async () => {
     mockApi({
       'GET /api/v1/auth/me': apiError(401, 'UNAUTHENTICATED', 'Authentication required.'),
     });
     renderApp('/');
+    expect(
+      await screen.findByRole('heading', { name: /Build, send and understand APIs/ }),
+    ).toBeTruthy();
+  });
+
+  it('sends a signed-out visitor from the dashboard to the login page', async () => {
+    mockApi({
+      'GET /api/v1/auth/me': apiError(401, 'UNAUTHENTICATED', 'Authentication required.'),
+    });
+    renderApp('/dashboard');
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeTruthy();
   });
 
@@ -110,7 +120,7 @@ describe('authentication screens', () => {
       'GET /api/v1/auth/me': { body: { data: SESSION } },
       'POST /api/v1/auth/logout': { status: 204 },
     });
-    renderApp('/');
+    renderApp('/dashboard');
     await screen.findByRole('heading', { name: 'Personal workspace' });
     fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }));

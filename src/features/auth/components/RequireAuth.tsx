@@ -38,5 +38,5 @@ export function RedirectIfSignedIn() {
         Loading…
       </p>
     );
-  return data ? <Navigate to="/" replace /> : <Outlet />;
+  return data ? <Navigate to="/dashboard" replace /> : <Outlet />;
 }

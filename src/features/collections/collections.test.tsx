@@ -57,7 +57,7 @@ describe('collections sidebar', () => {
         return { status: 201, body: { data: collections[0] } };
       },
     });
-    renderApp('/');
+    renderApp('/dashboard');
 
     expect(await screen.findByText('Create your first collection')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Collection name'), {
@@ -74,7 +74,7 @@ describe('collections sidebar', () => {
 
   it('renders collections, folders and requests with method labels', async () => {
     mockApi({ ...ME, [COLLECTIONS]: { body: { data: tree } } });
-    renderApp('/');
+    renderApp('/dashboard');
 
     const list = await screen.findByRole('list', { name: 'Collections' });
     expect(within(list).getByText('Users API')).toBeTruthy();
@@ -86,7 +86,7 @@ describe('collections sidebar', () => {
 
   it('collapses and expands a collection', async () => {
     mockApi({ ...ME, [COLLECTIONS]: { body: { data: tree } } });
-    renderApp('/');
+    renderApp('/dashboard');
     await screen.findByText('List users');
 
     fireEvent.click(screen.getByRole('button', { name: 'Collapse Users API' }));
@@ -101,7 +101,7 @@ describe('collections sidebar', () => {
       [COLLECTIONS]: { body: { data: tree } },
       [`POST ${WS}/collections/c1/folders`]: { status: 201, body: { data: { id: 'f9' } } },
     });
-    renderApp('/');
+    renderApp('/dashboard');
     await screen.findByText('Auth');
 
     openMenuAndChoose('Auth', 'New folder');
@@ -122,7 +122,7 @@ describe('collections sidebar', () => {
       [COLLECTIONS]: { body: { data: tree } },
       [`PATCH ${WS}/folders/f1`]: { body: { data: { id: 'f1' } } },
     });
-    renderApp('/');
+    renderApp('/dashboard');
     await screen.findByText('Auth');
 
     openMenuAndChoose('Auth', 'Rename');
@@ -142,7 +142,7 @@ describe('collections sidebar', () => {
       [COLLECTIONS]: { body: { data: tree } },
       [`DELETE ${WS}/collections/c1`]: { status: 204 },
     });
-    renderApp('/');
+    renderApp('/dashboard');
     await screen.findByRole('list', { name: 'Collections' });
 
     openMenuAndChoose('Users API', 'Delete');
@@ -175,7 +175,7 @@ describe('collections sidebar', () => {
         'Folders can be nested at most 5 levels deep.',
       ),
     });
-    renderApp('/');
+    renderApp('/dashboard');
     await screen.findByText('Auth');
 
     openMenuAndChoose('Users API', 'New folder');
@@ -194,7 +194,7 @@ describe('collections sidebar', () => {
           ? apiError(500, 'INTERNAL_ERROR', 'Something went wrong.')
           : { body: { data: tree } },
     });
-    renderApp('/');
+    renderApp('/dashboard');
 
     expect(await screen.findByText('Could not load your collections.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));

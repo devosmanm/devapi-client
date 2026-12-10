@@ -200,7 +200,7 @@ function useView(find: (tree: CollectionNode[]) => View | undefined): {
         <Frame>
           <div role="alert" className="notice notice-danger">
             <p>This collection or folder no longer exists.</p>
-            <Link to="/" className="link mt-2 inline-block font-medium">
+            <Link to="/dashboard" className="link mt-2 inline-block font-medium">
               Back to the dashboard
             </Link>
           </div>
@@ -219,7 +219,7 @@ export function CollectionPage() {
     return {
       title: collection.name,
       description: collection.description,
-      crumbs: [{ label: 'Dashboard', to: '/' }, { label: collection.name }],
+      crumbs: [{ label: 'Dashboard', to: '/dashboard' }, { label: collection.name }],
       collectionId: collection.id,
       folderId: null,
       folders: collection.folders,
@@ -238,7 +238,7 @@ export function FolderPage() {
       title: found.folder.name,
       description: null,
       crumbs: [
-        { label: 'Dashboard', to: '/' },
+        { label: 'Dashboard', to: '/dashboard' },
         { label: found.collection.name, to: containerHref('collection', found.collection.id) },
         ...found.folderPath.map((folder) => ({
           label: folder.name,

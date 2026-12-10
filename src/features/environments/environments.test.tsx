@@ -81,7 +81,7 @@ describe('environments list', () => {
         },
       },
     });
-    renderApp('/');
+    renderApp('/dashboard');
     fireEvent.click(await screen.findByRole('link', { name: 'Environments' }));
 
     expect(await screen.findByRole('link', { name: 'Local' })).toBeTruthy();

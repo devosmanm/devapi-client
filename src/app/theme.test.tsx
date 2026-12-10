@@ -18,7 +18,7 @@ const theme = () => document.documentElement.dataset['theme'];
 
 describe('light and dark theme', () => {
   it('switches from the header, says what the next click does, and remembers the choice', async () => {
-    renderApp('/');
+    renderApp('/dashboard');
     fireEvent.click(await screen.findByRole('button', { name: 'Switch to dark theme' }));
     expect(theme()).toBe('dark');
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');

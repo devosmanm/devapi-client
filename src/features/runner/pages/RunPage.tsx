@@ -210,7 +210,7 @@ function RunPage({ find }: { find: (tree: CollectionNode[]) => Place | undefined
       <main className="flex-1 p-6 lg:p-8">
         <div role="alert" className="notice notice-danger">
           <p>This collection or folder no longer exists.</p>
-          <Link to="/" className="link mt-2 inline-block font-medium">
+          <Link to="/dashboard" className="link mt-2 inline-block font-medium">
             Back to the dashboard
           </Link>
         </div>
@@ -231,7 +231,7 @@ export function RunCollectionPage() {
         return {
           name: collection.name,
           crumbs: [
-            { label: 'Dashboard', to: '/' },
+            { label: 'Dashboard', to: '/dashboard' },
             { label: collection.name, to: containerHref('collection', collection.id) },
             { label: 'Run' },
           ],
@@ -253,7 +253,7 @@ export function RunFolderPage() {
         return {
           name: found.folder.name,
           crumbs: [
-            { label: 'Dashboard', to: '/' },
+            { label: 'Dashboard', to: '/dashboard' },
             { label: found.collection.name, to: containerHref('collection', found.collection.id) },
             ...found.folderPath.map((folder) => ({
               label: folder.name,

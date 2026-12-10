@@ -31,7 +31,7 @@ export function SignInCodeStep({
     mutationFn: completeSignIn,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: sessionQueryKey });
-      void navigate('/', { replace: true });
+      void navigate('/dashboard', { replace: true });
     },
   });
   const resend = useMutation({ mutationFn: resendSignInCode });

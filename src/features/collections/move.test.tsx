@@ -59,7 +59,7 @@ async function openMenu(name: string, item: string) {
 describe('moving a request', () => {
   it('moves it into a folder of the same collection', async () => {
     const { calls } = setup({ [`PATCH ${WS}/requests/r1`]: { body: { data: { id: 'r1' } } } });
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
     await openMenu('List users', 'Move…');
 
@@ -89,7 +89,7 @@ describe('moving a request', () => {
 
   it('moves it to the root of another collection', async () => {
     const { calls } = setup({ [`PATCH ${WS}/requests/r2`]: { body: { data: { id: 'r2' } } } });
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
     await openMenu('Login', 'Move…');
 
@@ -120,7 +120,7 @@ describe('moving a request', () => {
         'A collection can have at most 500 requests.',
       ),
     });
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
     await openMenu('List users', 'Move…');
     const dialog = screen.getByRole('dialog');
@@ -133,7 +133,7 @@ describe('moving a request', () => {
 
   it('closes with Cancel or Escape and changes nothing', async () => {
     const { calls } = setup();
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
     await openMenu('List users', 'Move…');
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -149,7 +149,7 @@ describe('moving a request', () => {
 describe('moving a folder', () => {
   it('stays inside its own collection and never offers itself or its subfolders', async () => {
     const { calls } = setup({ [`PATCH ${WS}/folders/f1`]: { body: { data: { id: 'f1' } } } });
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
     await openMenu('Auth', 'Move…');
 
@@ -177,7 +177,7 @@ describe('moving a folder', () => {
 
   it('moves a nested folder to the collection root', async () => {
     const { calls } = setup({ [`PATCH ${WS}/folders/f3`]: { body: { data: { id: 'f3' } } } });
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
     await openMenu('Tokens', 'Move…');
     const dialog = screen.getByRole('dialog', { name: 'Move Tokens' });
@@ -194,7 +194,7 @@ describe('moving a folder', () => {
 
   it('is not offered for a collection', async () => {
     setup();
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
     fireEvent.click(screen.getByRole('button', { name: 'Actions for Users API' }));
     const menu = screen.getByRole('menu');
@@ -208,7 +208,7 @@ describe('moving up and down', () => {
     const { calls } = setup({
       [`PUT ${WS}/requests/order`]: { body: { data: { ids: ['r3', 'r1'] } } },
     });
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
     await openMenu('List users', 'Move down');
 
@@ -225,7 +225,7 @@ describe('moving up and down', () => {
 
   it('disables Move up for the first item and Move down for the last', async () => {
     setup();
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
     fireEvent.click(await screen.findByRole('button', { name: 'Actions for List users' }));
     expect(screen.getByRole('menuitem', { name: 'Move up' })).toHaveProperty('disabled', true);
@@ -241,7 +241,7 @@ describe('moving up and down', () => {
     const { calls } = setup({
       [`PUT ${WS}/folders/order`]: { body: { data: { ids: ['f2', 'f1'] } } },
     });
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
     await openMenu('Billing', 'Move up');
 
@@ -259,7 +259,7 @@ describe('moving up and down', () => {
     const { calls } = setup({
       [`PUT ${WS}/folders/order`]: apiError(500, 'INTERNAL', 'Something went wrong.'),
     });
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
     const loadsBefore = calls.filter((c) => c.path === `${WS}/collections`).length;
     await openMenu('Billing', 'Move up');

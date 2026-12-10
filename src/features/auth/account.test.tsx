@@ -131,7 +131,7 @@ describe('confirming an email address', () => {
       ...session(false),
       'POST /api/v1/auth/email-confirmation/request': { status: 202, body: { data: null } },
     });
-    renderApp('/');
+    renderApp('/dashboard');
     const banner = await screen.findByRole('region', { name: 'Email confirmation' });
     expect(banner.textContent).toMatch(/dev@example\.test\./);
     fireEvent.click(within(banner).getByRole('button', { name: 'Send the link again' }));
@@ -206,7 +206,7 @@ describe('deleting the account', () => {
 describe('when the address must be confirmed first', () => {
   const waiting = () => screen.findByRole('heading', { name: 'Check your email' });
 
-  it.each(['/', '/settings', '/history', '/environments'])(
+  it.each(['/dashboard', '/settings', '/history', '/environments'])(
     'shows "Check your email" instead of %s',
     async (path) => {
       const { calls } = mockApi(session(false, true));
@@ -247,7 +247,7 @@ describe('when the address must be confirmed first', () => {
       'GET /api/v1/auth/me': () =>
         session(confirmed, true)['GET /api/v1/auth/me'] as { body: unknown },
     });
-    renderApp('/');
+    renderApp('/dashboard');
     await waiting();
     // Confirmed meanwhile, for example on a phone.
     confirmed = true;

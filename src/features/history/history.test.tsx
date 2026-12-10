@@ -55,7 +55,7 @@ describe('history page', () => {
         entry({ id: 'h3', statusCode: 503, requestName: 'Flaky' }),
       ]),
     });
-    renderApp('/');
+    renderApp('/dashboard');
     fireEvent.click(await screen.findByRole('link', { name: 'History' }));
 
     expect(await screen.findByRole('heading', { name: 'History' })).toBeTruthy();

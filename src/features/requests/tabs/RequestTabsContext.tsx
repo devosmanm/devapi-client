@@ -180,7 +180,8 @@ export function RequestTabsProvider({ children }: { children: ReactNode }) {
     } else if (route.kind === 'draft') {
       if (closingDraft.current === route.key) return;
       // A draft that no longer exists (for example after a reload) has nothing to show.
-      if (!tabs.some((tab) => tab.key === route.key)) void navigate('/', { replace: true });
+      if (!tabs.some((tab) => tab.key === route.key))
+        void navigate('/dashboard', { replace: true });
       else setLimitMessage(null);
     } else {
       setLimitMessage(null);
@@ -255,7 +256,8 @@ export function RequestTabsProvider({ children }: { children: ReactNode }) {
       handlers.current.delete(key);
       seeds.current.delete(key);
       setClosing(null);
-      if (key === activeKey) void navigate(result.next ? tabHref(result.next) : '/');
+      if (key === activeKey)
+        void navigate(result.next ? tabHref(result.next) : '/dashboard');
     },
     [tabs, activeKey, navigate],
   );

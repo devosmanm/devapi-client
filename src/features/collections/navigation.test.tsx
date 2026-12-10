@@ -110,7 +110,7 @@ describe('collection and folder pages', () => {
 describe('sidebar: New menu, icons and drawer', () => {
   it('has no search box of its own: searching is done from the top bar', async () => {
     withTree();
-    renderApp('/');
+    renderApp('/dashboard');
     const list = await sidebarTree();
     expect(within(list).getByText('List users')).toBeTruthy();
     expect(screen.queryByLabelText('Search collections and requests')).toBeNull();
@@ -120,7 +120,7 @@ describe('sidebar: New menu, icons and drawer', () => {
 
   it('offers New folder only where there is a place for it', async () => {
     withTree();
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
     fireEvent.click(screen.getByRole('button', { name: 'New' }));
     const menu = screen.getByRole('menu', { name: 'New' });
@@ -157,7 +157,7 @@ describe('sidebar: New menu, icons and drawer', () => {
 
   it('gives each main link its own icon, and marks the open page', async () => {
     withTree();
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
     const main = within(screen.getByRole('navigation', { name: 'Main' }));
     // Documentation is not published yet on this branch.
@@ -177,7 +177,7 @@ describe('sidebar: New menu, icons and drawer', () => {
 
   it('has a + beside the workspace name that opens the New menu, and no big New button', async () => {
     withTree();
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
     const plus = screen.getByRole('button', { name: 'New' });
     // An icon-only button (no "New" word, no filled button) on the same row as the workspace name.
@@ -196,7 +196,7 @@ describe('sidebar: New menu, icons and drawer', () => {
 
   it('starts a new collection from the folded strip by opening the sidebar with the form', async () => {
     withTree();
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
     fireEvent.click(screen.getByRole('button', { name: 'Hide sidebar' }));
     fireEvent.click(screen.getByRole('button', { name: 'New' }));
@@ -217,7 +217,7 @@ describe('sidebar: New menu, icons and drawer', () => {
 
   it('shows the sidebar toggle as a frame with a divider, not as three lines', async () => {
     withTree();
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
     const toggle = screen.getByRole('button', { name: 'Hide sidebar' });
     expect(toggle.textContent).toBe('');
@@ -226,7 +226,7 @@ describe('sidebar: New menu, icons and drawer', () => {
 
   it('folds to a narrow strip of icons and opens again', async () => {
     withTree();
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
     const toggle = screen.getByRole('button', { name: 'Hide sidebar' });
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
@@ -276,7 +276,7 @@ describe('new request without a place', () => {
 describe('request menu in the sidebar', () => {
   it('asks before deleting a request, and deletes it on confirmation', async () => {
     const { calls } = withTree({ [`DELETE ${WS}/requests/r1`]: { status: 204 } });
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
 
     fireEvent.click(screen.getByRole('button', { name: 'Actions for List users' }));
@@ -295,7 +295,7 @@ describe('request menu in the sidebar', () => {
     const { calls } = withTree({
       [`POST ${WS}/requests/r1/duplicate`]: { status: 201, body: { data: copy } },
     });
-    renderApp('/');
+    renderApp('/dashboard');
     await sidebarTree();
 
     fireEvent.click(screen.getByRole('button', { name: 'Actions for List users' }));

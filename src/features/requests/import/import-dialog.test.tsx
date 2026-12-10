@@ -16,7 +16,7 @@ async function openDialog() {
     'GET /api/v1/auth/me': { body: { data: SESSION } },
     [`GET ${WS}/collections`]: { body: { data: [] } },
   });
-  renderApp('/');
+  renderApp('/dashboard');
   fireEvent.click(await screen.findByRole('button', { name: 'New' }));
   fireEvent.click(screen.getByRole('menuitem', { name: 'Import from cURL…' }));
   const dialog = await screen.findByRole('dialog', { name: 'Import from cURL' });

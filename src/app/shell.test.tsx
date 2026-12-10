@@ -58,7 +58,7 @@ const pressCtrlK = () => fireEvent.keyDown(document, { key: 'k', ctrlKey: true }
 describe('global search (Ctrl+K)', () => {
   it('opens with Ctrl+K, finds a request, and opens it with the keyboard', async () => {
     setup();
-    renderApp('/');
+    renderApp('/dashboard');
     await screen.findByRole('list', { name: 'Collections' });
 
     pressCtrlK();
@@ -81,7 +81,7 @@ describe('global search (Ctrl+K)', () => {
 
   it('moves the highlight with the arrow keys and opens the highlighted result', async () => {
     setup();
-    renderApp('/');
+    renderApp('/dashboard');
     await screen.findByRole('list', { name: 'Collections' });
 
     pressCtrlK();
@@ -98,7 +98,7 @@ describe('global search (Ctrl+K)', () => {
 
   it('says when nothing matches, and closes on Escape', async () => {
     setup();
-    renderApp('/');
+    renderApp('/dashboard');
     await screen.findByRole('list', { name: 'Collections' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Open search' }));
@@ -117,7 +117,7 @@ describe('scrolling', () => {
   // 2360px of document in an 860px window). jsdom has no layout, so this guards the rule itself.
   it('keeps the scrolling content area and the sidebar as the place absolute text sits in', async () => {
     setup();
-    renderApp('/');
+    renderApp('/dashboard');
     await screen.findByRole('list', { name: 'Collections' });
     expect(document.getElementById('main-content')?.className).toMatch(/\brelative\b/);
     // On a wide screen the sidebar is in the page flow and is positioned too.
@@ -128,13 +128,13 @@ describe('scrolling', () => {
 describe('footer connection status', () => {
   it('shows that the API is reachable', async () => {
     setup();
-    renderApp('/');
+    renderApp('/dashboard');
     expect(await screen.findByText('Connected to API')).toBeTruthy();
   });
 
   it('holds the connection status and nothing else (docs/design.md section 25)', async () => {
     setup();
-    renderApp('/');
+    renderApp('/dashboard');
     await screen.findByText('Connected to API');
     const footer = screen.getByRole('contentinfo');
     expect(footer.textContent).toBe('Connected to API');
@@ -145,7 +145,7 @@ describe('footer connection status', () => {
     setup({
       'GET /api/v1/health/ready': { status: 503, body: { data: { status: 'unavailable' } } },
     });
-    renderApp('/');
+    renderApp('/dashboard');
     expect(await screen.findByText('API reachable, database unavailable')).toBeTruthy();
     expect(screen.queryByText('Connected to API')).toBeNull();
     expect(screen.getByRole('button', { name: 'Check again' })).toBeTruthy();
@@ -155,7 +155,7 @@ describe('footer connection status', () => {
 describe('account menu and settings', () => {
   it('opens Settings from the account menu and shows real account and workspace details', async () => {
     setup();
-    renderApp('/');
+    renderApp('/dashboard');
     await screen.findByRole('list', { name: 'Collections' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Account menu' }));
@@ -192,7 +192,7 @@ describe('account menu and settings', () => {
 describe('search dialog', () => {
   it('closes with Escape even when focus is not inside it', async () => {
     setup();
-    renderApp('/');
+    renderApp('/dashboard');
     await screen.findByRole('list', { name: 'Collections' });
     pressCtrlK();
     await screen.findByRole('dialog', { name: 'Search' });
@@ -204,7 +204,7 @@ describe('search dialog', () => {
 
   it('closes when the area outside it is clicked, but not when the dialog itself is clicked', async () => {
     setup();
-    renderApp('/');
+    renderApp('/dashboard');
     await screen.findByRole('list', { name: 'Collections' });
     pressCtrlK();
     const dialog = await screen.findByRole('dialog', { name: 'Search' });

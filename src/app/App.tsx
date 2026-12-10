@@ -17,6 +17,7 @@ import { LandingPage } from '../features/landing';
  * router) share it. A "data router" is required for the unsaved-changes navigation prompt.
  */
 export const appRoutes: RouteObject[] = [
+  { path: '/', element: <LandingPage /> },
   { path: '/landing', element: <LandingPage /> },
   {
     element: <RedirectIfSignedIn />,
@@ -31,7 +32,7 @@ export const appRoutes: RouteObject[] = [
       {
         element: <AppShell />,
         children: [
-          { index: true, element: <DashboardPage /> },
+          { path: 'dashboard', element: <DashboardPage /> },
           { path: 'collections/:collectionId', element: <CollectionPage /> },
           { path: 'folders/:folderId', element: <FolderPage /> },
           // Request tabs are shown by the editor area in the app shell, which reads the address.

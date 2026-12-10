@@ -139,7 +139,7 @@ function Brand({ footer = false }: { footer?: boolean }) {
   return (
     <Link
       className="landing-brand"
-      to="/landing"
+      to="/"
       aria-label={footer ? 'DevAPI Studio, back to the top' : undefined}
     >
       <span className="landing-brand-mark" aria-hidden="true">

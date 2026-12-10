@@ -33,7 +33,7 @@ export function useSignIn(mode: 'login' | 'register') {
       // With two-step sign-in there is no session yet: the form asks for the code.
       if ('twoFactorRequired' in result) return;
       await queryClient.invalidateQueries({ queryKey: sessionQueryKey });
-      void navigate('/', { replace: true });
+      void navigate('/dashboard', { replace: true });
     },
   });
 }

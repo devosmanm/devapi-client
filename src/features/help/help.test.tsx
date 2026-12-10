@@ -54,7 +54,7 @@ describe('the Help pages', () => {
     fireEvent.change(screen.getByLabelText('Search the help'), { target: { value } });
 
   it('open from the main menu straight on the first topic, with every group beside it', async () => {
-    open('/');
+    open('/dashboard');
     fireEvent.click(await screen.findByRole('link', { name: 'Help' }));
     expect(await title((TOPICS[0] as (typeof TOPICS)[number]).title)).toBeTruthy();
     for (const group of GROUPS) {

@@ -37,7 +37,7 @@ function Shell({
       <div className="card mt-6 space-y-4 p-6">{children}</div>
       {homeLink && (
         <p className="mt-4 text-sm">
-          <Link to="/" className="link font-medium">
+          <Link to="/dashboard" className="link font-medium">
             Go to DevAPI Studio
           </Link>
         </p>
@@ -235,7 +235,7 @@ function VerifyEmailPage() {
   });
   const problem = messageFor(confirm.error);
 
-  if (confirm.isSuccess && session.data) return <Navigate to="/" replace />;
+  if (confirm.isSuccess && session.data) return <Navigate to="/dashboard" replace />;
 
   return (
     <Shell title="Confirm your email address">
@@ -285,7 +285,7 @@ function CheckEmailPage() {
     );
   }
   if (!session.data) return <Navigate to="/login" replace />;
-  if (!mustConfirmEmail(session.data)) return <Navigate to="/" replace />;
+  if (!mustConfirmEmail(session.data)) return <Navigate to="/dashboard" replace />;
 
   return (
     <Shell title="Check your email" homeLink={false}>

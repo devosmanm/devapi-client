@@ -31,7 +31,7 @@ import { ConnectionStatus } from './ConnectionStatus';
 import { useGuardedSignOut } from './useGuardedSignOut';
 
 const NAV = [
-  { to: '/', label: 'Dashboard', end: true, Icon: DashboardIcon },
+  { to: '/dashboard', label: 'Dashboard', end: true, Icon: DashboardIcon },
   { to: '/environments', label: 'Environments', end: false, Icon: EnvironmentsIcon },
   { to: '/history', label: 'History', end: false, Icon: HistoryIcon },
   { to: '/settings', label: 'Settings', end: false, Icon: SettingsIcon },
@@ -152,7 +152,7 @@ function AppFrame() {
           >
             <SidebarIcon className="size-5" open={open} />
           </button>
-          <Link to="/" className="flex items-center gap-2 font-semibold text-brand-950">
+          <Link to="/dashboard" className="flex items-center gap-2 font-semibold text-brand-950">
             <span
               aria-hidden
               className="flex size-6 items-center justify-center rounded-md bg-brand-600 font-mono text-xs font-bold text-white"

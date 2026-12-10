@@ -6,7 +6,7 @@ afterEach(cleanup);
 
 describe('public landing page', () => {
   it('renders the product overview and account actions without requiring a session', () => {
-    renderApp('/landing');
+    renderApp('/');
 
     expect(
       screen.getByRole('heading', { level: 1, name: /Build, send and understand APIs/ }),
