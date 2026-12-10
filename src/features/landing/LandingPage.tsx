@@ -532,20 +532,22 @@ function SafetyIllustration() {
       >
         ••••••••••••••
       </text>
-      <path
-        d="m370 35 73 27v63c0 52-30 87-73 111-43-24-73-59-73-111V62z"
-        fill="url(#landing-shield-gradient)"
-        stroke="#aaa7ff"
-        strokeWidth="2"
-      />
-      <path
-        d="m337 124 22 22 45-49"
-        fill="none"
-        stroke="#fff"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="9"
-      />
+      <g className="landing-safety-shield">
+        <path
+          d="m370 35 73 27v63c0 52-30 87-73 111-43-24-73-59-73-111V62z"
+          fill="url(#landing-shield-gradient)"
+          stroke="#aaa7ff"
+          strokeWidth="2"
+        />
+        <path
+          d="m337 124 22 22 45-49"
+          fill="none"
+          stroke="#fff"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="9"
+        />
+      </g>
       <circle cx="436" cy="219" r="22" fill="#171620" stroke="#393644" strokeWidth="2" />
       <path
         d="M436 211v17m-8-9h16"
@@ -563,6 +565,7 @@ function QuestionsIllustration() {
     <svg
       aria-label="Illustration of frequently asked questions and help topics"
       className="landing-side-illustration landing-questions-art"
+      data-reveal
       role="img"
       viewBox="0 0 420 360"
     >
@@ -602,14 +605,16 @@ function QuestionsIllustration() {
       </text>
       <path d="M120 245h145m-145 7h103" stroke="#b8b6c8" strokeLinecap="round" strokeWidth="3" />
       <path d="m298 244 5 5 9-10" fill="none" stroke="#56d39a" strokeLinecap="round" strokeWidth="2" />
-      <circle cx="350" cy="94" r="34" fill="#4d49b7" stroke="#aaa7ff" strokeWidth="2" />
-      <path
-        d="M341 86a10 10 0 1 1 17 7c-5 4-8 5-8 11m0 9v1"
-        fill="none"
-        stroke="#fff"
-        strokeLinecap="round"
-        strokeWidth="3"
-      />
+      <g className="landing-question-bubble">
+        <circle cx="350" cy="94" r="34" fill="#4d49b7" stroke="#aaa7ff" strokeWidth="2" />
+        <path
+          d="M341 86a10 10 0 1 1 17 7c-5 4-8 5-8 11m0 9v1"
+          fill="none"
+          stroke="#fff"
+          strokeLinecap="round"
+          strokeWidth="3"
+        />
+      </g>
       <circle cx="69" cy="281" r="14" fill="#0E0D16" stroke="#393644" strokeWidth="2" />
       <path d="m63 281 4 4 8-9" fill="none" stroke="#56d39a" strokeLinecap="round" strokeWidth="2" />
     </svg>
@@ -648,6 +653,7 @@ export function LandingPage() {
     }
 
     const header = page.querySelector<HTMLElement>('.landing-header');
+    const hero = page.querySelector<HTMLElement>('.landing-hero');
     const progress = page.querySelector<HTMLElement>('.landing-progress');
     const navLinks = Array.from(page.querySelectorAll<HTMLAnchorElement>('.landing-nav a'));
     const navSections = navLinks.flatMap((link) => {
@@ -666,6 +672,15 @@ export function LandingPage() {
 
     const updateScrollState = () => {
       header?.classList.toggle('is-scrolled', window.scrollY > 8);
+      const heroBounds = hero?.getBoundingClientRect();
+      header?.classList.toggle(
+        'is-over-hero',
+        Boolean(
+          heroBounds &&
+            heroBounds.bottom > (header?.offsetHeight ?? 0) &&
+            heroBounds.top < window.innerHeight,
+        ),
+      );
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       progress?.style.setProperty(
         '--landing-progress',
@@ -761,6 +776,36 @@ export function LandingPage() {
 
       <main id="landing-main">
         <section className="landing-band landing-hero" aria-labelledby="landing-title">
+          <svg
+            aria-hidden="true"
+            className="landing-hero-ribbons"
+            focusable="false"
+            preserveAspectRatio="xMidYMid slice"
+            viewBox="0 0 1440 650"
+          >
+            <defs>
+              <linearGradient id="landing-ribbon-gradient" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stopColor="#a78bfa" stopOpacity=".02" />
+                <stop offset=".4" stopColor="#a78bfa" stopOpacity=".32" />
+                <stop offset="1" stopColor="#8062e8" stopOpacity=".12" />
+              </linearGradient>
+            </defs>
+            <g
+              className="landing-hero-ribbon-group"
+              fill="none"
+              stroke="url(#landing-ribbon-gradient)"
+              strokeLinecap="round"
+              strokeWidth="1.6"
+            >
+              <path d="M-80 95C170 195 280 65 520 145S855 250 1080 130 1335 45 1520 145" />
+              <path d="M-80 175C160 275 290 145 530 220S860 325 1085 205 1340 125 1520 220" />
+              <path d="M-80 255C165 355 295 225 540 300S865 400 1090 280 1345 205 1520 300" />
+              <path d="M-80 335C170 435 305 305 545 380S875 480 1095 360 1350 285 1520 380" />
+              <path d="M-80 415C175 515 310 385 555 460S885 555 1105 440 1355 365 1520 460" />
+              <path d="M-80 495C180 590 320 465 565 540S895 630 1110 520 1360 445 1520 540" />
+              <path d="M-80 575C185 665 325 545 575 615S905 700 1120 600 1365 525 1520 615" />
+            </g>
+          </svg>
           <div className="landing-container landing-hero-grid">
             <div className="landing-hero-copy">
               <h1 id="landing-title">
