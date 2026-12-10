@@ -10,12 +10,14 @@ import { DashboardPage } from './DashboardPage';
 import { NotFoundPage } from './NotFoundPage';
 import { SettingsPage } from './SettingsPage';
 import { helpRoutes } from '../features/help';
+import { LandingPage } from '../features/landing';
 
 /**
  * Route table. It is plain data so the real app (browser router) and the tests (in-memory
  * router) share it. A "data router" is required for the unsaved-changes navigation prompt.
  */
 export const appRoutes: RouteObject[] = [
+  { path: '/landing', element: <LandingPage /> },
   {
     element: <RedirectIfSignedIn />,
     children: [
