@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import './landing.css';
@@ -102,8 +103,7 @@ const safetyFeatures = [
   {
     icon: 'person',
     title: 'Your workspace is private',
-    description:
-      'Workspace ownership is checked by the server for protected data and actions.',
+    description: 'Workspace ownership is checked by the server for protected data and actions.',
   },
 ];
 
@@ -232,7 +232,7 @@ function SectionHeading({
   headingId?: string;
 }) {
   return (
-    <div className="landing-section-heading">
+    <div className="landing-section-heading" data-reveal>
       <h2 id={headingId}>{title}</h2>
       {description && <p>{description}</p>}
     </div>
@@ -241,7 +241,10 @@ function SectionHeading({
 
 function ProductPreview() {
   return (
-    <div className="landing-preview" aria-label="Illustration of the DevAPI Studio request workspace">
+    <div
+      className="landing-preview"
+      aria-label="Illustration of the DevAPI Studio request workspace"
+    >
       <div className="landing-preview-window" aria-hidden="true">
         <div className="landing-window-bar">
           <span className="landing-window-dots">
@@ -303,8 +306,7 @@ function ProductPreview() {
                   &nbsp;&nbsp;&nbsp;&nbsp;{'{'} <i>"id"</i>: <b>42</b>,
                 </span>
                 <span>
-                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i>"name"</i>: <em>"Canvas backpack"
-                  </em>
+                  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<i>"name"</i>: <em>"Canvas backpack"</em>
                 </span>
                 <span>&nbsp;&nbsp;&nbsp;&nbsp;{'}'}</span>
                 <span>&nbsp;&nbsp;]</span>
@@ -320,6 +322,43 @@ function ProductPreview() {
 }
 
 export function LandingPage() {
+  useEffect(() => {
+    const page = document.querySelector<HTMLElement>('.landing-page');
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    if (!page || reduceMotion || !('IntersectionObserver' in window)) return;
+
+    const revealElements = page.querySelectorAll<HTMLElement>('[data-reveal]');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -5% 0px' },
+    );
+    const revealPassedElements = () => {
+      revealElements.forEach((element) => {
+        if (element.getBoundingClientRect().top > window.innerHeight) return;
+        element.classList.add('is-visible');
+        observer.unobserve(element);
+      });
+    };
+
+    page.classList.add('landing-motion-ready');
+    revealElements.forEach((element) => observer.observe(element));
+    window.addEventListener('scroll', revealPassedElements, { passive: true });
+    window.addEventListener('resize', revealPassedElements);
+
+    return () => {
+      window.removeEventListener('scroll', revealPassedElements);
+      window.removeEventListener('resize', revealPassedElements);
+      observer.disconnect();
+      page.classList.remove('landing-motion-ready');
+    };
+  }, []);
+
   return (
     <div className="landing-page" id="top">
       <a className="landing-skip" href="#landing-main">
@@ -358,14 +397,20 @@ export function LandingPage() {
                 Build, send and understand APIs <span>in one workspace.</span>
               </h1>
               <p className="landing-lead">
-                Compose a request, inspect the response, and keep the work organized so you can
-                pick it up again when something changes.
+                Compose a request, inspect the response, and keep the work organized so you can pick
+                it up again when something changes.
               </p>
               <div className="landing-hero-actions">
-                <Link className="landing-button landing-button-primary landing-button-large" to="/register">
+                <Link
+                  className="landing-button landing-button-primary landing-button-large"
+                  to="/register"
+                >
                   Create an account <span aria-hidden="true">→</span>
                 </Link>
-                <a className="landing-button landing-button-secondary landing-button-large" href="#features">
+                <a
+                  className="landing-button landing-button-secondary landing-button-large"
+                  href="#features"
+                >
                   Explore the features
                 </a>
               </div>
@@ -386,7 +431,7 @@ export function LandingPage() {
             />
             <ul className="landing-friction-grid">
               {frictionPoints.map((point) => (
-                <li className="landing-card landing-friction-card" key={point.title}>
+                <li className="landing-card landing-friction-card" data-reveal key={point.title}>
                   <span className="landing-card-icon">
                     <Icon name="organize" />
                   </span>
@@ -410,23 +455,23 @@ export function LandingPage() {
                 description="Import a supported Postman collection or cURL command, then review the result."
               />
               <ol className="landing-steps">
-                <li>
+                <li data-reveal>
                   <span>1</span>
                   <h3>Export</h3>
                   <p>Save your Postman collection as Collection v2.1, or copy a cURL command.</p>
                 </li>
-                <li>
+                <li data-reveal>
                   <span>2</span>
                   <h3>Import</h3>
                   <p>Choose the matching import action in DevAPI Studio and provide the input.</p>
                 </li>
-                <li>
+                <li data-reveal>
                   <span>3</span>
                   <h3>Review</h3>
                   <p>Check what was added and what still needs your attention.</p>
                 </li>
               </ol>
-              <ul className="landing-import-notes">
+              <ul className="landing-import-notes" data-reveal>
                 <li>Postman Collection v2.1</li>
                 <li>cURL commands</li>
                 <li>Imported scripts are never executed</li>
@@ -443,7 +488,7 @@ export function LandingPage() {
             />
             <ul className="landing-feature-grid">
               {features.map((feature) => (
-                <li className="landing-card landing-feature-card" key={feature.title}>
+                <li className="landing-card landing-feature-card" data-reveal key={feature.title}>
                   <span className="landing-card-icon">
                     <Icon name={feature.icon} />
                   </span>
@@ -465,7 +510,7 @@ export function LandingPage() {
               title="What’s included"
               description="A clear overview of the tools available in DevAPI Studio."
             />
-            <div className="landing-table-wrap">
+            <div className="landing-table-wrap" data-reveal>
               <table className="landing-table">
                 <thead>
                   <tr>
@@ -501,7 +546,7 @@ export function LandingPage() {
             />
             <ul className="landing-safety-grid">
               {safetyFeatures.map((feature) => (
-                <li className="landing-card landing-safety-card" key={feature.title}>
+                <li className="landing-card landing-safety-card" data-reveal key={feature.title}>
                   <span className="landing-card-icon">
                     <Icon name={feature.icon} />
                   </span>
@@ -510,11 +555,11 @@ export function LandingPage() {
                 </li>
               ))}
             </ul>
-            <div className="landing-safety-note">
+            <div className="landing-safety-note" data-reveal>
               <strong>Designed for public APIs</strong>
               <p>
-                Requests to localhost and private networks are intentionally unavailable. The
-                trial is limited to approved practice API hosts.
+                Requests to localhost and private networks are intentionally unavailable. The trial
+                is limited to approved practice API hosts.
               </p>
             </div>
           </div>
@@ -529,7 +574,7 @@ export function LandingPage() {
             <SectionHeading headingId="faq-heading" title="Frequently asked questions" />
             <div className="landing-faq">
               {questions.map(({ question, answer }) => (
-                <details key={question}>
+                <details data-reveal key={question}>
                   <summary>{question}</summary>
                   <p>{answer}</p>
                 </details>
@@ -540,11 +585,14 @@ export function LandingPage() {
 
         <section className="landing-cta-section">
           <div className="landing-container">
-            <div className="landing-cta">
+            <div className="landing-cta" data-reveal>
               <p className="landing-cta-kicker">Ready when you are</p>
               <h2>Make your next API check easier to repeat.</h2>
               <p>Create an account and start organizing your requests in one workspace.</p>
-              <Link className="landing-button landing-button-light landing-button-large" to="/register">
+              <Link
+                className="landing-button landing-button-light landing-button-large"
+                to="/register"
+              >
                 Create an account <span aria-hidden="true">→</span>
               </Link>
             </div>
