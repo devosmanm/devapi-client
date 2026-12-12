@@ -5,6 +5,6 @@ import { HelpIndexRedirect, HelpTopicPage } from './pages/HelpPages';
 export { HelpTip } from './components/HelpTip';
 
 export const helpRoutes: RouteObject[] = [
-  { path: 'help', element: <HelpIndexRedirect /> },
-  { path: 'help/:topicId', element: <HelpTopicPage /> },
+  { path: 'help', element: <HelpIndexRedirect />, handle: { title: 'Help' } },
+  { path: 'help/:topicId', element: <HelpTopicPage />, handle: { title: 'Help' } },
 ];

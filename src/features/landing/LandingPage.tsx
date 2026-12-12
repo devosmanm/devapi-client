@@ -1,14 +1,21 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ThemeToggle } from '../../components/ThemeToggle';
+import { useNavDisclosure } from '../../lib/useNavDisclosure';
 import './landing.css';
+
+// The trial numbers shown on this page. They repeat the server settings EXECUTION_TRIAL_MINUTES and
+// EXECUTION_TRIAL_MAX_REQUESTS (defaults 15 and 20); change both together. The allowance renews
+// every day, at 00:00 UTC.
+const TRIAL_MINUTES = 15;
+const TRIAL_REQUESTS = 20;
 
 const featureCards = [
   {
     icon: 'request',
     title: 'Request builder',
     description:
-      'Configure a method, URL, query parameters, headers, body and authentication in one place.',
+      'Configure a method, URL, query parameters, headers, body and authentication (Bearer, Basic or API key) in one place.',
     flow: ['Method', 'Address', 'Send'],
   },
   {
@@ -32,17 +39,17 @@ const featureCards = [
     flow: ['Variable', 'Environment', 'Request'],
   },
   {
-    icon: 'docs',
-    title: 'API documentation',
+    icon: 'check',
+    title: 'Automatic checks',
     description:
-      'Import and export OpenAPI specifications, then read API reference documentation in the workspace.',
-    flow: ['OpenAPI', 'Review', 'Reference'],
+      'Add checks for the status, the time, the body and the headers, and save a value from one response to use in the next request.',
+    flow: ['Check', 'Pass', 'Fail'],
   },
   {
     icon: 'history',
     title: 'Import, history and runner',
     description:
-      'Bring in cURL or Postman requests, revisit previous calls and run a collection again.',
+      'Bring in cURL or Postman requests, look back at past results and run a whole collection or folder.',
     flow: ['Import', 'Review', 'Repeat'],
   },
 ];
@@ -66,7 +73,7 @@ const workflow = [
   },
   {
     title: 'Repeat',
-    description: 'Run a collection or folder when you need to check it again.',
+    description: 'Run a collection or folder and see which checks pass or fail.',
   },
 ];
 
@@ -83,8 +90,9 @@ const problemRows = [
   },
   {
     problem: 'Answers are checked by eye, every time.',
-    solution: 'Review past responses or run a collection and see how each request went.',
-    flow: ['Send', 'Review', 'Repeat'],
+    solution:
+      'Add automatic checks, then run a collection and see which requests passed or failed.',
+    flow: ['Send', 'Check', 'Repeat'],
   },
   {
     problem: 'Tokens end up pasted where they should not be.',
@@ -115,13 +123,13 @@ const personas = [
     title: 'Make manual API checks repeatable',
     points: [
       'Keep related requests in a collection or folder.',
-      'Run a collection in order and review each request result.',
-      'Revisit request history and response details between runs.',
+      'Add checks for status, time, body and headers, and run them across a collection.',
+      'Look back at request history between runs: the result, time and size.',
     ],
     sample: [
       ['Collection', 'Shop API'],
       ['Run', '4 requests'],
-      ['Report', 'Passed and failed requests'],
+      ['Report', 'Passed and failed checks'],
     ],
   },
   {
@@ -146,7 +154,7 @@ const safetyPoints = [
     icon: 'lock',
     title: 'Secrets stay secret.',
     description:
-      'Saved tokens and secret variables are encrypted, shown masked and never returned to your browser.',
+      'Saved tokens and secret variables are encrypted, shown masked and never returned to your browser. History never keeps headers, bodies or query strings.',
   },
   {
     icon: 'response',
@@ -186,8 +194,7 @@ const helpTopics = [
 const questions = [
   {
     question: 'What can I try during the public trial?',
-    answer:
-      'When the trial is enabled for this deployment, new accounts can send up to 20 requests during a 15-minute window to approved practice APIs such as JSONPlaceholder, httpbin and Postman Echo. Trial requests do not follow redirects.',
+    answer: `When the trial is enabled for this deployment, each account can send up to ${TRIAL_REQUESTS} requests a day, within a ${TRIAL_MINUTES}-minute window that starts with its first request of the day, to approved practice APIs such as JSONPlaceholder, httpbin and Postman Echo. The allowance starts again the next day, at 00:00 UTC. Trial requests do not follow redirects.`,
   },
   {
     question: 'Can I send requests to localhost or a private network?',
@@ -210,9 +217,9 @@ const questions = [
       'Secret values are encrypted before storage and masked in the app. After saving, the original value is not shown again; you can replace it.',
   },
   {
-    question: 'Are my API documents public?',
+    question: 'Does history keep my responses?',
     answer:
-      'No. API documentation in the workspace is private. Public documentation hosting is not part of this app.',
+      'No. History keeps the method, the address without its query string, the result, the time and the size. It never keeps headers, bodies or query strings.',
   },
 ];
 
@@ -262,11 +269,11 @@ function Icon({ name }: { name: string }) {
         </>
       );
       break;
-    case 'docs':
+    case 'check':
       shape = (
         <>
-          <path d="M5 3h10l4 4v14H5z" />
-          <path d="M15 3v5h5M8 12h8M8 16h8" />
+          <rect x="4" y="4" width="16" height="16" rx="3" />
+          <path d="m8.5 12.5 2.5 2.5 4.5-5" />
         </>
       );
       break;
@@ -460,19 +467,27 @@ function RunReportPreview() {
           </div>
           <ul className="landing-run-results">
             <li>
-              <span><i>GET</i> List products</span>
+              <span>
+                <i>GET</i> List products
+              </span>
               <b className="landing-run-success">Passed</b>
             </li>
             <li>
-              <span><i className="landing-post">POST</i> Add to cart</span>
+              <span>
+                <i className="landing-post">POST</i> Add to cart
+              </span>
               <b className="landing-run-success">Passed</b>
             </li>
             <li>
-              <span><i>GET</i> Order status</span>
+              <span>
+                <i>GET</i> Order status
+              </span>
               <b className="landing-run-failure">Failed</b>
             </li>
             <li>
-              <span><i>GET</i> Health</span>
+              <span>
+                <i>GET</i> Health
+              </span>
               <b className="landing-run-success">Passed</b>
             </li>
           </ul>
@@ -522,14 +537,7 @@ function SafetyIllustration() {
       <text x="65" y="159" fill="#9a98aa" fontFamily="sans-serif" fontSize="11">
         API TOKEN
       </text>
-      <text
-        x="65"
-        y="187"
-        fill="#f5f4fa"
-        fontFamily="monospace"
-        fontSize="16"
-        letterSpacing="2"
-      >
+      <text x="65" y="187" fill="#f5f4fa" fontFamily="monospace" fontSize="16" letterSpacing="2">
         ••••••••••••••
       </text>
       <g className="landing-safety-shield">
@@ -597,14 +605,26 @@ function QuestionsIllustration() {
         ?
       </text>
       <path d="M120 195h132m-132 7h86" stroke="#b8b6c8" strokeLinecap="round" strokeWidth="3" />
-      <path d="m298 194 5 5 9-10" fill="none" stroke="#56d39a" strokeLinecap="round" strokeWidth="2" />
+      <path
+        d="m298 194 5 5 9-10"
+        fill="none"
+        stroke="#56d39a"
+        strokeLinecap="round"
+        strokeWidth="2"
+      />
       <rect x="82" y="229" width="240" height="38" rx="8" fill="#22212d" />
       <circle cx="101" cy="248" r="9" fill="#4d49b7" />
       <text x="98" y="252" fill="#fff" fontFamily="sans-serif" fontSize="11" fontWeight="700">
         ?
       </text>
       <path d="M120 245h145m-145 7h103" stroke="#b8b6c8" strokeLinecap="round" strokeWidth="3" />
-      <path d="m298 244 5 5 9-10" fill="none" stroke="#56d39a" strokeLinecap="round" strokeWidth="2" />
+      <path
+        d="m298 244 5 5 9-10"
+        fill="none"
+        stroke="#56d39a"
+        strokeLinecap="round"
+        strokeWidth="2"
+      />
       <g className="landing-question-bubble">
         <circle cx="350" cy="94" r="34" fill="#4d49b7" stroke="#aaa7ff" strokeWidth="2" />
         <path
@@ -616,8 +636,100 @@ function QuestionsIllustration() {
         />
       </g>
       <circle cx="69" cy="281" r="14" fill="#0E0D16" stroke="#393644" strokeWidth="2" />
-      <path d="m63 281 4 4 8-9" fill="none" stroke="#56d39a" strokeLinecap="round" strokeWidth="2" />
+      <path
+        d="m63 281 4 4 8-9"
+        fill="none"
+        stroke="#56d39a"
+        strokeLinecap="round"
+        strokeWidth="2"
+      />
     </svg>
+  );
+}
+
+const sectionLinks = [
+  { href: '#features', label: 'Features' },
+  { href: '#workflow', label: 'Workflow' },
+  { href: '#who', label: 'Who it is for' },
+  { href: '#safety', label: 'Safety' },
+  { href: '#faq', label: 'Questions' },
+];
+
+/** Above this width the section links sit in the header; at or below it they are in the menu. */
+const DESKTOP_QUERY = '(min-width: 961px)';
+
+function LandingHeader() {
+  const { open, close, toggle, rootRef, buttonRef, panelId } = useNavDisclosure(DESKTOP_QUERY);
+
+  return (
+    // The open state is a data attribute (not a class) so React never rewrites the classes the
+    // page's scroll script adds to this element.
+    <header ref={rootRef} className="landing-header" data-menu-open={open}>
+      <div className="landing-header-inner">
+        <Brand />
+        <nav className="landing-nav" aria-label="Page sections">
+          {sectionLinks.map((link) => (
+            <a key={link.href} href={link.href}>
+              {link.label}
+            </a>
+          ))}
+        </nav>
+        <div className="landing-header-actions">
+          <ThemeToggle />
+          <Link className="landing-sign-in" to="/login">
+            Sign in
+          </Link>
+          <Link className="landing-button landing-button-primary landing-header-cta" to="/register">
+            Create account
+          </Link>
+          <button
+            ref={buttonRef}
+            type="button"
+            className="landing-menu-button"
+            aria-label="Menu"
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={toggle}
+          >
+            <span className="landing-menu-bars" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* The same links for small screens. Closed, it is inert, so it cannot be tabbed into. */}
+      <div id={panelId} className="landing-menu" inert={!open}>
+        <div className="landing-container">
+          <nav className="landing-menu-nav" aria-label="Page sections menu">
+            {sectionLinks.map((link, index) => (
+              <a
+                key={link.href}
+                href={link.href}
+                style={{ '--i': index } as CSSProperties}
+                onClick={close}
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+          <div
+            className="landing-menu-actions"
+            style={{ '--i': sectionLinks.length } as CSSProperties}
+          >
+            <Link className="landing-button landing-button-secondary" to="/login" onClick={close}>
+              Sign in
+            </Link>
+            <Link className="landing-button landing-button-primary" to="/register" onClick={close}>
+              Create account
+            </Link>
+          </div>
+        </div>
+      </div>
+      <div className="landing-progress" aria-hidden="true" />
+    </header>
   );
 }
 
@@ -630,8 +742,7 @@ export function LandingPage() {
     const page = document.querySelector<HTMLElement>('.landing-page');
     if (!page) return;
 
-    const reduceMotion =
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const revealElements = page.querySelectorAll<HTMLElement>('[data-reveal]');
     let observer: IntersectionObserver | undefined;
     if (!reduceMotion && 'IntersectionObserver' in window) {
@@ -656,6 +767,7 @@ export function LandingPage() {
     const hero = page.querySelector<HTMLElement>('.landing-hero');
     const progress = page.querySelector<HTMLElement>('.landing-progress');
     const navLinks = Array.from(page.querySelectorAll<HTMLAnchorElement>('.landing-nav a'));
+    const menuLinks = Array.from(page.querySelectorAll<HTMLAnchorElement>('.landing-menu-nav a'));
     const navSections = navLinks.flatMap((link) => {
       const section = page.querySelector<HTMLElement>(link.hash);
       return section ? [{ link, section }] : [];
@@ -677,8 +789,8 @@ export function LandingPage() {
         'is-over-hero',
         Boolean(
           heroBounds &&
-            heroBounds.bottom > (header?.offsetHeight ?? 0) &&
-            heroBounds.top < window.innerHeight,
+          heroBounds.bottom > (header?.offsetHeight ?? 0) &&
+          heroBounds.top < window.innerHeight,
         ),
       );
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
@@ -692,7 +804,7 @@ export function LandingPage() {
         const bounds = section.getBoundingClientRect();
         if (bounds.top <= 120 && bounds.bottom > 120) activeHash = link.hash;
       });
-      navLinks.forEach((link) => {
+      [...navLinks, ...menuLinks].forEach((link) => {
         if (link.hash === activeHash) link.setAttribute('aria-current', 'location');
         else link.removeAttribute('aria-current');
       });
@@ -721,10 +833,7 @@ export function LandingPage() {
     };
   }, []);
 
-  const handlePersonaKeyDown = (
-    event: KeyboardEvent<HTMLButtonElement>,
-    currentIndex: number,
-  ) => {
+  const handlePersonaKeyDown = (event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
     let nextIndex: number | undefined;
 
     if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % personas.length;
@@ -751,28 +860,7 @@ export function LandingPage() {
         Skip to the main content
       </a>
 
-      <header className="landing-header">
-        <div className="landing-header-inner">
-          <Brand />
-          <nav className="landing-nav" aria-label="Page sections">
-            <a href="#features">Features</a>
-            <a href="#workflow">Workflow</a>
-            <a href="#who">Who it is for</a>
-            <a href="#safety">Safety</a>
-            <a href="#faq">Questions</a>
-          </nav>
-          <div className="landing-header-actions">
-            <ThemeToggle />
-            <Link className="landing-sign-in" to="/login">
-              Sign in
-            </Link>
-            <Link className="landing-button landing-button-primary" to="/register">
-              Create account
-            </Link>
-          </div>
-        </div>
-        <div className="landing-progress" aria-hidden="true" />
-      </header>
+      <LandingHeader />
 
       <main id="landing-main">
         <section className="landing-band landing-hero" aria-labelledby="landing-title">
@@ -815,15 +903,18 @@ export function LandingPage() {
               </h1>
               <p className="landing-lead">
                 DevAPI Studio is a web workspace for building, sending and testing HTTP API
-                requests. Organize your work, inspect each response and repeat a request when
-                something changes.
+                requests. Organize your work, inspect each response, add automatic checks and repeat
+                a request when something changes.
               </p>
               <div className="landing-hero-actions">
                 <Link
                   className="landing-button landing-button-primary landing-button-large"
                   to="/register"
                 >
-                  Create an account <span className="landing-arrow" aria-hidden="true">→</span>
+                  Create an account{' '}
+                  <span className="landing-arrow" aria-hidden="true">
+                    →
+                  </span>
                 </Link>
                 <a
                   className="landing-button landing-button-secondary landing-button-large"
@@ -833,17 +924,18 @@ export function LandingPage() {
                 </a>
               </div>
               <p className="landing-hero-note">
-                Nothing to install. When enabled for this deployment, new accounts can try Send on
-                approved practice APIs for 15 minutes and up to 20 requests. Trial requests do not
-                follow redirects.
+                Nothing to install. When enabled for this deployment, you can try Send on approved
+                practice APIs every day: up to {TRIAL_REQUESTS} requests in a {TRIAL_MINUTES}-minute
+                window, renewed daily. Trial requests do not follow redirects.
               </p>
               <p className="landing-chips-label">What you can do</p>
               <ul className="landing-chips" aria-label="DevAPI Studio features">
                 <li>Requests</li>
                 <li>Collections</li>
                 <li>Environments</li>
-                <li>Request history</li>
+                <li>Automatic checks</li>
                 <li>Collection runner</li>
+                <li>Request history</li>
                 <li>cURL and Postman import</li>
               </ul>
             </div>
@@ -943,24 +1035,24 @@ export function LandingPage() {
               </h2>
               <ul className="landing-ticks">
                 <li>
-                  <Icon name="response" />
+                  <Icon name="organize" />
                   <span>
                     <strong>Every project in its place.</strong> Collections, folders and requests
                     in a tree you can search.
                   </span>
                 </li>
                 <li>
-                  <Icon name="history" />
+                  <Icon name="check" />
                   <span>
-                    <strong>Every run on record.</strong> Review the outcome for each request in a
-                    collection run.
+                    <strong>Every result in one report.</strong> Run a collection or folder and see
+                    which requests passed or failed.
                   </span>
                 </li>
                 <li>
                   <Icon name="history" />
                   <span>
-                    <strong>History you can look back at.</strong> Revisit a request and its
-                    response details.
+                    <strong>History without the secrets.</strong> See when each request ran, the
+                    result, the time and the size. Headers, bodies and query strings are never kept.
                   </span>
                 </li>
               </ul>
@@ -977,7 +1069,11 @@ export function LandingPage() {
               title="Built for the way you work"
             />
             <div className="landing-tabs-area" data-reveal>
-              <div className="landing-tablist" role="tablist" aria-label="Choose who the app is for">
+              <div
+                className="landing-tablist"
+                role="tablist"
+                aria-label="Choose who the app is for"
+              >
                 {personas.map((persona, index) => (
                   <button
                     aria-controls={`persona-panel-${persona.id}`}
@@ -1075,14 +1171,15 @@ export function LandingPage() {
             <div className="landing-trial-banner" data-reveal>
               <div>
                 <p className="landing-trial-eyebrow">A safe place to start</p>
-                <h2 id="trial-heading">What could you try in 15 minutes?</h2>
+                <h2 id="trial-heading">What could you try today?</h2>
                 <p className="landing-trial-description">
-                  When enabled for this deployment, new accounts can try Send on approved public
-                  practice APIs. Trial requests do not follow redirects.
+                  When enabled for this deployment, you can try Send on approved public practice
+                  APIs. The allowance renews every day at 00:00 UTC. Trial requests do not follow
+                  redirects.
                 </p>
                 <ul className="landing-trial-facts" aria-label="Trial limits when enabled">
-                  <li>15 minutes</li>
-                  <li>Up to 20 requests</li>
+                  <li>Up to {TRIAL_REQUESTS} requests a day</li>
+                  <li>{TRIAL_MINUTES}-minute window each day</li>
                   <li>Approved practice APIs</li>
                 </ul>
               </div>
@@ -1090,13 +1187,20 @@ export function LandingPage() {
                 className="landing-button landing-button-light landing-button-large"
                 to="/register"
               >
-                Create an account <span className="landing-arrow" aria-hidden="true">→</span>
+                Create an account{' '}
+                <span className="landing-arrow" aria-hidden="true">
+                  →
+                </span>
               </Link>
             </div>
           </div>
         </section>
 
-        <section className="landing-section landing-section-alt" id="help" aria-labelledby="help-heading">
+        <section
+          className="landing-section landing-section-alt"
+          id="help"
+          aria-labelledby="help-heading"
+        >
           <div className="landing-container">
             <SectionHeading
               eyebrow="Built-in help"
@@ -1149,7 +1253,7 @@ export function LandingPage() {
           <div className="landing-footer-grid">
             <div className="landing-footer-about">
               <Brand footer />
-              <p>A web workspace for building, sending and documenting HTTP API requests.</p>
+              <p>A web workspace for building, sending and testing HTTP API requests.</p>
             </div>
             <div>
               <h2>Product</h2>

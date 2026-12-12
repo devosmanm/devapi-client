@@ -330,9 +330,21 @@ function AccountDeletedPage() {
 }
 
 export const accountRoutes: RouteObject[] = [
-  { path: '/forgot-password', element: <ForgotPasswordPage /> },
-  { path: '/reset-password', element: <ResetPasswordPage /> },
-  { path: '/verify-email', element: <VerifyEmailPage /> },
-  { path: '/check-email', element: <CheckEmailPage /> },
-  { path: '/account-deleted', element: <AccountDeletedPage /> },
+  {
+    path: '/forgot-password',
+    element: <ForgotPasswordPage />,
+    handle: { title: 'Forgot your password' },
+  },
+  {
+    path: '/reset-password',
+    element: <ResetPasswordPage />,
+    handle: { title: 'Choose a new password' },
+  },
+  { path: '/verify-email', element: <VerifyEmailPage />, handle: { title: 'Confirm your email' } },
+  { path: '/check-email', element: <CheckEmailPage />, handle: { title: 'Check your email' } },
+  {
+    path: '/account-deleted',
+    element: <AccountDeletedPage />,
+    handle: { title: 'Account deleted' },
+  },
 ];

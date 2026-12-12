@@ -32,7 +32,7 @@ describe('public landing page', () => {
     ).toBeTruthy();
     const faq = screen.getByRole('region', { name: 'Good to know' });
     expect(within(faq).getByText(/Postman Collection v2\.1/)).toBeTruthy();
-    expect(within(faq).getByText(/not part of this app/)).toBeTruthy();
+    expect(within(faq).getByText(/never keeps headers, bodies or query strings/)).toBeTruthy();
     expect(within(faq).getByText(/Trial requests do not follow redirects/)).toBeTruthy();
     expect(
       screen.getByRole('img', { name: /protected API credentials and request safeguards/ }),
@@ -40,6 +40,22 @@ describe('public landing page', () => {
     expect(
       within(faq).getByRole('img', { name: /frequently asked questions and help topics/ }),
     ).toBeTruthy();
+  });
+
+  it('describes the daily trial and only features that are live', () => {
+    renderApp('/');
+
+    // The trial allowance renews every day, and the page says so in each place it gives the limits.
+    expect(screen.getByText(/renewed daily/)).toBeTruthy();
+    expect(screen.getByText(/renews every day at 00:00 UTC/)).toBeTruthy();
+    expect(screen.getByText('Up to 20 requests a day')).toBeTruthy();
+    const faq = screen.getByRole('region', { name: 'Good to know' });
+    expect(within(faq).getByText(/starts again the next day, at 00:00 UTC/)).toBeTruthy();
+
+    // The OpenAPI documentation module is not part of the live app, so the page must not offer it.
+    const text = document.body.textContent ?? '';
+    expect(text).not.toMatch(/OpenAPI|API documentation|documenting/i);
+    expect(screen.getByRole('heading', { level: 3, name: 'Automatic checks' })).toBeTruthy();
   });
 
   it('keeps only one FAQ answer open at a time', () => {
@@ -99,5 +115,59 @@ describe('public landing page', () => {
     fireEvent.keyDown(qaTesters, { key: 'Home' });
     expect(developers.getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(developers);
+  });
+
+  it('has a menu for small screens with the same section links and account actions', () => {
+    renderApp('/');
+
+    const button = screen.getByRole('button', { name: 'Menu' });
+    const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
+    if (!panel) throw new Error('The menu button does not point at a panel.');
+
+    const links = (name: string) =>
+      within(screen.getByRole('navigation', { name })).getAllByRole('link');
+    expect(links('Page sections menu').map((link) => link.getAttribute('href'))).toEqual(
+      links('Page sections').map((link) => link.getAttribute('href')),
+    );
+    expect(links('Page sections menu').map((link) => link.textContent)).toEqual([
+      'Features',
+      'Workflow',
+      'Who it is for',
+      'Safety',
+      'Questions',
+    ]);
+    expect(within(panel).getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe(
+      '/login',
+    );
+    expect(within(panel).getByRole('link', { name: 'Create account' }).getAttribute('href')).toBe(
+      '/register',
+    );
+
+    // Closed, the panel cannot be reached; open, it can.
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(panel.hasAttribute('inert')).toBe(true);
+    fireEvent.click(button);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.hasAttribute('inert')).toBe(false);
+
+    // Choosing a section closes it; so does Escape, which also returns focus to the button.
+    fireEvent.click(within(panel).getByRole('link', { name: 'Safety' }));
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(button);
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('keeps the classes its scroll script puts on the header when the menu opens', () => {
+    renderApp('/');
+    const header = document.querySelector('.landing-header');
+    header?.classList.add('is-scrolled', 'is-over-hero');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+
+    expect(header?.getAttribute('data-menu-open')).toBe('true');
+    expect(header?.classList.contains('is-scrolled')).toBe(true);
+    expect(header?.classList.contains('is-over-hero')).toBe(true);
   });
 });

@@ -197,6 +197,144 @@
   color: var(--color-brand-700) !important;
 }
 
+/* The menu for small screens: a button in the header and a panel of the same links under it.
+   Both are hidden on wide screens (see the 960px rules below). */
+.landing-menu-button {
+  display: none;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-fg);
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.landing-menu-button:hover {
+  border-color: var(--color-brand-400);
+  background: var(--color-surface-muted);
+}
+
+.landing-menu-bars {
+  position: relative;
+  width: 18px;
+  height: 14px;
+}
+
+.landing-menu-bars span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentcolor;
+  transition:
+    top 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease;
+}
+
+.landing-menu-bars span:nth-child(1) {
+  top: 0;
+}
+
+.landing-menu-bars span:nth-child(2) {
+  top: 6px;
+}
+
+.landing-menu-bars span:nth-child(3) {
+  top: 12px;
+}
+
+/* Open: the three bars become a cross. */
+.landing-menu-button[aria-expanded='true'] span:nth-child(1) {
+  top: 6px;
+  transform: rotate(45deg);
+}
+
+.landing-menu-button[aria-expanded='true'] span:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.2);
+}
+
+.landing-menu-button[aria-expanded='true'] span:nth-child(3) {
+  top: 6px;
+  transform: rotate(-45deg);
+}
+
+.landing-menu {
+  display: none;
+}
+
+.landing-menu-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.landing-menu-nav a {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  border-radius: var(--radius-md);
+  padding: 0 14px;
+  color: var(--color-fg);
+  font-size: 16px;
+  font-weight: 550;
+}
+
+.landing-menu-nav a:hover {
+  background: var(--color-surface-muted);
+}
+
+.landing-menu-nav a[aria-current='location'] {
+  background: var(--color-brand-50);
+  color: var(--color-brand-700);
+}
+
+.landing-menu-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  border-top: 1px solid var(--color-line);
+  padding-top: 16px;
+}
+
+.landing-menu-actions .landing-button {
+  flex: 1 1 0;
+}
+
+/* While the menu is open the header is solid, so it reads as one piece with the panel, even
+   over the dark hero. */
+.landing-header[data-menu-open='true'] {
+  border-bottom-color: var(--color-line);
+  background: var(--color-surface);
+  backdrop-filter: none;
+}
+
+.landing-header[data-menu-open='true'] .landing-brand,
+.landing-header[data-menu-open='true'].is-over-hero .landing-brand,
+.landing-header[data-menu-open='true'].is-over-hero .landing-header-actions .btn-ghost {
+  color: var(--color-fg) !important;
+}
+
+/* Over the dark hero the closed button matches the glass header. */
+.landing-header.is-over-hero:not([data-menu-open='true']) .landing-menu-button {
+  border-color: rgb(255 255 255 / 28%);
+  background: transparent;
+  color: #f5f4fa;
+}
+
+.landing-header.is-over-hero:not([data-menu-open='true']) .landing-menu-button:hover {
+  background: rgb(255 255 255 / 11%);
+}
+
 .landing-button {
   display: inline-flex;
   min-height: 40px;
@@ -282,12 +420,14 @@
 
 .landing-band {
   color-scheme: dark;
-  --landing-band-bg: var(--color-neutral-950);
-  --landing-band-panel: var(--color-neutral-900);
-  --landing-band-line: var(--color-neutral-800);
-  --landing-band-fg: var(--color-neutral-50);
-  --landing-band-secondary: var(--color-neutral-300);
-  --landing-band-muted: var(--color-neutral-400);
+  /* The dark bands of the page (hero, workflow, app, footer) in the light theme: the same
+     violet-black as the safety and FAQ bands, not the old blue-grey neutrals. */
+  --landing-band-bg: #0e0d16;
+  --landing-band-panel: #191824;
+  --landing-band-line: #393644;
+  --landing-band-fg: #f5f4fa;
+  --landing-band-secondary: #b8b6c8;
+  --landing-band-muted: #9a98aa;
   --landing-band-accent: var(--color-brand-400);
   background: var(--landing-band-bg);
   color: var(--landing-band-fg);
@@ -1742,8 +1882,8 @@
 }
 
 .landing-motion-ready [data-reveal].is-visible {
-  animation: landing-rise 650ms var(--landing-reveal-delay, 0ms)
-    cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation: landing-rise 650ms var(--landing-reveal-delay, 0ms) cubic-bezier(0.2, 0.7, 0.2, 1)
+    backwards;
 }
 
 .landing-feature-card:nth-child(2),
@@ -1900,6 +2040,60 @@
     display: none;
   }
 
+  .landing-menu-button {
+    display: inline-grid;
+  }
+
+  /* The panel hangs under the header. Closed, it is invisible and cannot be focused; opening
+     drops it in, then its links follow one after another. */
+  .landing-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    display: block;
+    max-height: calc(100vh - var(--landing-header-height));
+    max-height: calc(100dvh - var(--landing-header-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-surface);
+    padding: 8px 0 20px;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      opacity 240ms ease,
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 240ms;
+    visibility: hidden;
+  }
+
+  .landing-header[data-menu-open='true'] .landing-menu {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+    visibility: visible;
+  }
+
+  .landing-menu-nav a,
+  .landing-menu-actions {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .landing-header[data-menu-open='true'] .landing-menu-nav a,
+  .landing-header[data-menu-open='true'] .landing-menu-actions {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(var(--i, 0) * 35ms + 40ms), calc(var(--i, 0) * 35ms + 40ms), 0s, 0s;
+  }
+
   .landing-hero-grid,
   .landing-split,
   .landing-persona-grid,
@@ -1967,6 +2161,14 @@
 
   .landing-footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* On the narrowest phones there is no room for "Create account" next to the menu button. It is
+   the last item in the menu, and the first button in the page. */
+@media (max-width: 349px) {
+  .landing-header-cta {
+    display: none;
   }
 }
 

@@ -11,45 +11,79 @@ import { NotFoundPage } from './NotFoundPage';
 import { SettingsPage } from './SettingsPage';
 import { helpRoutes } from '../features/help';
 import { LandingPage } from '../features/landing';
+import { WelcomePage } from '../features/welcome';
+import { RouteTitle } from './RouteTitle';
 
 /**
  * Route table. It is plain data so the real app (browser router) and the tests (in-memory
  * router) share it. A "data router" is required for the unsaved-changes navigation prompt.
  */
 export const appRoutes: RouteObject[] = [
-  { path: '/', element: <LandingPage /> },
-  { path: '/landing', element: <LandingPage /> },
   {
-    element: <RedirectIfSignedIn />,
+    // Sets the browser tab title from each route's `handle.title`.
+    element: <RouteTitle />,
     children: [
-      { path: '/login', element: <AuthForm mode="login" /> },
-      { path: '/register', element: <AuthForm mode="register" /> },
-    ],
-  },
-  {
-    element: <RequireAuth />,
-    children: [
+      { path: '/', element: <LandingPage /> },
+      // The light welcome page, kept for comparison. It is not linked from anywhere.
+      { path: '/welcome', element: <WelcomePage /> },
+      { path: '/landing', element: <LandingPage /> },
       {
-        element: <AppShell />,
+        element: <RedirectIfSignedIn />,
         children: [
-          { path: 'dashboard', element: <DashboardPage /> },
-          { path: 'collections/:collectionId', element: <CollectionPage /> },
-          { path: 'folders/:folderId', element: <FolderPage /> },
-          // Request tabs are shown by the editor area in the app shell, which reads the address.
-          { path: 'requests/new', element: <NewRequestRoute /> },
-          { path: 'requests/draft/:tabKey', element: null },
-          { path: 'requests/:requestId', element: null },
-          { path: 'history', element: <HistoryPage /> },
-          { path: 'settings', element: <SettingsPage /> },
-          ...runnerRoutes,
-          ...helpRoutes,
-          { path: 'environments', element: <EnvironmentsPage /> },
-          { path: 'environments/:environmentId', element: <EnvironmentEditorPage /> },
+          { path: '/login', element: <AuthForm mode="login" />, handle: { title: 'Sign in' } },
+          {
+            path: '/register',
+            element: <AuthForm mode="register" />,
+            handle: { title: 'Create an account' },
+          },
         ],
       },
+      {
+        element: <RequireAuth />,
+        children: [
+          {
+            element: <AppShell />,
+            children: [
+              { path: 'dashboard', element: <DashboardPage />, handle: { title: 'Dashboard' } },
+              {
+                path: 'collections/:collectionId',
+                element: <CollectionPage />,
+                handle: { title: 'Collection' },
+              },
+              {
+                path: 'folders/:folderId',
+                element: <FolderPage />,
+                handle: { title: 'Folder' },
+              },
+              // Request tabs are shown by the editor area in the app shell, which reads the address.
+              {
+                path: 'requests/new',
+                element: <NewRequestRoute />,
+                handle: { title: 'New request' },
+              },
+              { path: 'requests/draft/:tabKey', element: null, handle: { title: 'Request' } },
+              { path: 'requests/:requestId', element: null, handle: { title: 'Request' } },
+              { path: 'history', element: <HistoryPage />, handle: { title: 'History' } },
+              { path: 'settings', element: <SettingsPage />, handle: { title: 'Settings' } },
+              ...runnerRoutes,
+              ...helpRoutes,
+              {
+                path: 'environments',
+                element: <EnvironmentsPage />,
+                handle: { title: 'Environments' },
+              },
+              {
+                path: 'environments/:environmentId',
+                element: <EnvironmentEditorPage />,
+                handle: { title: 'Environment' },
+              },
+            ],
+          },
+        ],
+      },
+      // Reached from emailed links, signed in or not.
+      ...accountRoutes,
+      { path: '*', element: <NotFoundPage />, handle: { title: 'Page not found' } },
     ],
   },
-  // Reached from emailed links, signed in or not.
-  ...accountRoutes,
-  { path: '*', element: <NotFoundPage /> },
 ];

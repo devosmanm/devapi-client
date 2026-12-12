@@ -1,0 +1,1638 @@
+/*
+ * The public welcome page. Colours come from the app's tokens (src/styles/index.css), so the dark
+ * theme follows without extra rules. Everything is scoped under .welcome-page; sizes are in px
+ * because the app's root font size is 14px and this page is designed at 16px.
+ *
+ * Motion (docs/design.md section 41): short, calm and purposeful. Things arrive as you reach them
+ * and respond to the pointer. Only opacity and transform are animated, with the easing and times
+ * below. The "welcome-motion" class is added by the page's script and never for visitors who ask
+ * for reduced motion, so without it every section is simply visible.
+ */
+
+.welcome-page {
+  /* Short names for the app's tokens. */
+  --brand-50: var(--color-brand-50);
+  --brand-100: var(--color-brand-100);
+  --brand-400: var(--color-brand-400);
+  --brand-600: var(--color-brand-600);
+  --brand-700: var(--color-brand-700);
+  --brand-800: var(--color-brand-800);
+  --fg: var(--color-fg);
+  --fg-2: var(--color-fg-secondary);
+  --fg-muted: var(--color-fg-muted);
+  --line: var(--color-line);
+  --line-strong: var(--color-line-strong);
+  --surface: var(--color-surface);
+  --subtle: var(--color-surface-subtle);
+  --muted: var(--color-surface-muted);
+  --success: var(--color-success);
+  --success-soft: var(--color-success-soft);
+  --warning: var(--color-warning);
+  --danger: var(--color-danger);
+  --danger-soft: var(--color-danger-soft);
+  --shadow-lg: 0 12px 32px rgb(16 24 40 / 10%);
+
+  /* Motion. Ease-out for arrivals, a small overshoot for pops, quick for hover. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-fast: 0.16s;
+  --t-base: 0.26s;
+
+  background: var(--subtle);
+  color: var(--fg);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+:root[data-theme='dark'] .welcome-page {
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 50%);
+}
+
+html:has(.welcome-page) {
+  scroll-padding-top: 72px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.welcome-page) {
+    scroll-behavior: smooth;
+  }
+}
+
+.welcome-page a {
+  color: var(--brand-700);
+  text-underline-offset: 3px;
+}
+.welcome-page :focus-visible {
+  outline: 2px solid var(--brand-600);
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+  border-radius: 6px;
+}
+.welcome-wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.welcome-code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+.welcome-page .welcome-skip {
+  position: absolute;
+  left: 16px;
+  top: -64px;
+  z-index: 50;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  background: var(--brand-600);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.welcome-page .welcome-skip:focus {
+  top: 12px;
+}
+
+/* ---- Sections ------------------------------------------------------------------------------ */
+.welcome-section {
+  padding: 88px 0;
+}
+.welcome-section.is-alt {
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.welcome-section-head {
+  max-width: 62ch;
+  margin: 0 auto 48px;
+  text-align: center;
+}
+.welcome-section-head h2,
+.welcome-banner h2 {
+  font-size: 34px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.welcome-section-head p {
+  margin-top: 12px;
+  color: var(--fg-2);
+  font-size: 17px;
+}
+
+/* ---- Buttons ------------------------------------------------------------------------------- */
+.welcome-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    border-color var(--t-fast),
+    box-shadow var(--t-base) var(--ease-out),
+    transform var(--t-base) var(--ease-out);
+}
+.welcome-btn-lg {
+  min-height: 48px;
+  padding: 0 24px;
+  font-size: 16px;
+}
+.welcome-page .welcome-btn-primary {
+  background: var(--brand-600);
+  color: #fff;
+}
+.welcome-btn-primary:hover {
+  background: var(--color-brand-solid-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+.welcome-page .welcome-btn-secondary {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--fg);
+}
+.welcome-btn-secondary:hover {
+  background: var(--muted);
+  border-color: var(--brand-400);
+}
+.welcome-page .welcome-btn-ghost {
+  background: transparent;
+  color: var(--fg);
+}
+.welcome-btn-ghost:hover {
+  background: var(--muted);
+}
+.welcome-page .welcome-btn-light {
+  background: #fff;
+  color: var(--color-brand-solid-active);
+}
+.welcome-btn-light:hover {
+  background: var(--color-brand-100);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+.welcome-btn:active {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: none;
+  transition-duration: 0.06s;
+}
+.welcome-arrow {
+  display: inline-block;
+  transition: transform var(--t-base) var(--ease-out);
+}
+.welcome-btn:hover .welcome-arrow {
+  transform: translateX(5px);
+}
+
+/* ---- Header -------------------------------------------------------------------------------- */
+.welcome-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  transition: box-shadow var(--t-base);
+}
+.welcome-header.is-scrolled {
+  box-shadow: var(--shadow-sm);
+}
+.welcome-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 64px;
+  transition: height var(--t-base) var(--ease-out);
+}
+.welcome-header.is-scrolled .welcome-header-inner {
+  height: 56px;
+}
+.welcome-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--brand-600);
+  transform: scaleX(var(--welcome-progress, 0));
+  transform-origin: left center;
+}
+.welcome-page a.welcome-brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  color: var(--fg);
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.welcome-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--brand-600);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  transition: transform var(--t-base) var(--ease-spring);
+}
+.welcome-brand:hover .welcome-mark {
+  transform: rotate(-8deg) scale(1.06);
+}
+.welcome-nav {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  margin-left: 24px;
+}
+.welcome-page .welcome-nav a {
+  position: relative;
+  z-index: 1;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  color: var(--fg-2);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--t-fast);
+}
+.welcome-nav a:hover {
+  color: var(--fg);
+}
+.welcome-page .welcome-nav a[aria-current='location'] {
+  color: var(--brand-700);
+}
+/* The pill behind the current link. It slides from link to link as you scroll. */
+.welcome-nav-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--welcome-nav-w, 0);
+  transform: translateX(var(--welcome-nav-x, 0));
+  border-radius: var(--radius-md);
+  background: var(--brand-50);
+  opacity: 0;
+  transition:
+    transform 0.4s var(--ease-out),
+    width 0.4s var(--ease-out),
+    opacity var(--t-base);
+}
+.welcome-nav.has-current .welcome-nav-pill {
+  opacity: 1;
+}
+.welcome-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.welcome-actions .welcome-btn {
+  white-space: nowrap;
+}
+
+/* The menu for small screens: a button in the header and a panel of the same links under it.
+   Both are hidden on wide screens (see "Smaller screens" below). */
+.welcome-menu-button {
+  display: none;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast),
+    border-color var(--t-fast);
+}
+.welcome-menu-button:hover {
+  background: var(--subtle);
+  border-color: var(--brand-400);
+}
+.welcome-menu-bars {
+  position: relative;
+  width: 18px;
+  height: 14px;
+}
+.welcome-menu-bars span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentcolor;
+  transition:
+    top 0.3s var(--ease-out),
+    transform 0.3s var(--ease-out),
+    opacity var(--t-fast);
+}
+.welcome-menu-bars span:nth-child(1) {
+  top: 0;
+}
+.welcome-menu-bars span:nth-child(2) {
+  top: 6px;
+}
+.welcome-menu-bars span:nth-child(3) {
+  top: 12px;
+}
+/* Open: the three bars become a cross. */
+.welcome-menu-button[aria-expanded='true'] span:nth-child(1) {
+  top: 6px;
+  transform: rotate(45deg);
+}
+.welcome-menu-button[aria-expanded='true'] span:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.2);
+}
+.welcome-menu-button[aria-expanded='true'] span:nth-child(3) {
+  top: 6px;
+  transform: rotate(-45deg);
+}
+.welcome-menu {
+  display: none;
+}
+.welcome-menu-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.welcome-page .welcome-menu-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  color: var(--fg);
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.welcome-menu-nav a:hover {
+  background: var(--subtle);
+}
+.welcome-page .welcome-menu-nav a[aria-current='location'] {
+  background: var(--brand-50);
+  color: var(--brand-700);
+}
+.welcome-menu-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.welcome-menu-actions .welcome-btn {
+  flex: 1 1 0;
+  justify-content: center;
+}
+
+/* ---- Hero ---------------------------------------------------------------------------------- */
+.welcome-hero {
+  padding: 72px 0 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+.welcome-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--subtle);
+  color: var(--fg-2);
+  font-size: 14px;
+}
+.welcome-pill b {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--brand-50);
+  color: var(--brand-700);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.welcome-hero h1 {
+  max-width: 18ch;
+  margin: 24px auto 0;
+  font-size: 60px;
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.welcome-hero h1 em {
+  font-style: normal;
+  color: var(--brand-600);
+}
+.welcome-lead {
+  max-width: 58ch;
+  margin: 20px auto 0;
+  color: var(--fg-2);
+  font-size: 19px;
+}
+.welcome-cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+.welcome-fine {
+  max-width: 60ch;
+  margin: 14px auto 0;
+  color: var(--fg-muted);
+  font-size: 14px;
+}
+.welcome-stage {
+  max-width: 1040px;
+  margin: 56px auto 0;
+  padding: 0 24px;
+}
+
+/* The picture of the app. */
+.welcome-window {
+  border: 1px solid var(--line-strong);
+  border-bottom: 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  text-align: left;
+}
+.welcome-window-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--subtle);
+}
+.welcome-window-bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--line-strong);
+}
+.welcome-window-bar span {
+  margin-left: 10px;
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+.welcome-window-body {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  min-height: 400px;
+}
+.welcome-side {
+  padding: 14px;
+  border-right: 1px solid var(--line);
+  background: var(--subtle);
+  font-size: 13px;
+}
+.welcome-side b {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--fg-muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.welcome-side > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: var(--fg-2);
+}
+.welcome-side .welcome-side-sub {
+  margin-left: 14px;
+}
+.welcome-side .is-selected {
+  background: var(--brand-50);
+  color: var(--brand-700);
+  font-weight: 600;
+}
+.welcome-side i {
+  color: var(--color-method-get);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 700;
+}
+.welcome-side i.is-post {
+  color: var(--color-method-post);
+}
+.welcome-side .welcome-env {
+  margin-top: 16px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: 12px;
+}
+.welcome-env strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+.welcome-main {
+  min-width: 0;
+}
+.welcome-req-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 8px 12px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg-2);
+  font-size: 12px;
+}
+.welcome-req-tabs span {
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+}
+.welcome-req-tabs .is-on {
+  margin-bottom: -1px;
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--fg);
+}
+.welcome-bar {
+  display: flex;
+  gap: 8px;
+  padding: 14px;
+}
+.welcome-method {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-method-get);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+.welcome-method.is-post {
+  color: var(--color-method-post);
+}
+.welcome-url {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.welcome-var {
+  color: var(--brand-700);
+}
+.welcome-send {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  background: var(--brand-600);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.welcome-tabs-mock {
+  display: flex;
+  gap: 4px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.welcome-tabs-mock span {
+  padding: 8px 10px 7px;
+  border-bottom: 2px solid transparent;
+}
+.welcome-tabs-mock .is-on {
+  border-bottom-color: var(--brand-600);
+  color: var(--brand-700);
+}
+.welcome-res {
+  position: relative;
+  padding: 14px;
+  overflow: hidden;
+}
+/* A thin bar runs across the top while the example "request" is in flight. */
+.welcome-sending {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 35%;
+  height: 2px;
+  background: var(--brand-600);
+  opacity: 0;
+}
+.welcome-res-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--fg-2);
+  font-size: 12px;
+}
+.welcome-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+.welcome-badge.is-fail {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.welcome-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--muted);
+}
+.welcome-res-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+.welcome-json {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--subtle);
+  color: var(--color-code-brace);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+.welcome-json .k {
+  color: var(--color-code-key);
+}
+.welcome-json .s {
+  color: var(--color-code-string);
+}
+.welcome-json .n {
+  color: var(--color-code-number);
+}
+.welcome-checks {
+  align-self: start;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+}
+.welcome-checks > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+}
+.welcome-checks > div + div {
+  border-top: 1px solid var(--line);
+}
+
+/* ---- Cards --------------------------------------------------------------------------------- */
+.welcome-why {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.welcome-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.welcome-feat {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.welcome-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--t-base) var(--ease-out),
+    box-shadow var(--t-base) var(--ease-out),
+    border-color var(--t-base);
+}
+.welcome-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-md);
+}
+.welcome-feat .welcome-card {
+  padding: 28px;
+}
+.welcome-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-md);
+  background: var(--brand-50);
+  color: var(--brand-700);
+  transition:
+    background-color var(--t-base),
+    color var(--t-base),
+    transform var(--t-base) var(--ease-spring);
+}
+.welcome-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.welcome-card:hover .welcome-icon {
+  background: var(--brand-600);
+  color: #fff;
+  transform: scale(1.08) rotate(-4deg);
+}
+.welcome-card h3 {
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.welcome-feat .welcome-card h3 {
+  font-size: 20px;
+}
+.welcome-card > p {
+  margin-top: 8px;
+  color: var(--fg-2);
+  font-size: 15px;
+}
+.welcome-page .welcome-pc {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.welcome-pc svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+}
+.welcome-pc.is-bad {
+  color: var(--danger);
+}
+/* On hover the "problem" is struck through, and the fix is what stays. */
+.welcome-pc.is-bad > span {
+  text-decoration: line-through;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--t-base);
+}
+.welcome-card:hover .welcome-pc.is-bad > span {
+  text-decoration-color: color-mix(in srgb, var(--danger) 60%, transparent);
+}
+.welcome-pc.is-good {
+  color: var(--success);
+  font-weight: 500;
+}
+.welcome-why h3 + .welcome-pc {
+  margin-top: 14px;
+}
+
+/* ---- Migration ----------------------------------------------------------------------------- */
+.welcome-panel {
+  padding: 56px 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.welcome-panel .welcome-section-head {
+  margin-bottom: 40px;
+}
+.welcome-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+}
+.welcome-steps li {
+  position: relative;
+  text-align: center;
+}
+.welcome-steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 24px;
+  left: calc(50% + 32px);
+  right: calc(-50% - 8px);
+  height: 2px;
+  background: var(--line-strong);
+  transform-origin: left center;
+}
+.welcome-step-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 16px;
+  border: 2px solid var(--brand-600);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--brand-700);
+  font-size: 17px;
+  font-weight: 700;
+}
+.welcome-step-num,
+.welcome-step-check {
+  grid-area: 1 / 1;
+}
+.welcome-step-check {
+  width: 22px;
+  height: 22px;
+  color: #fff;
+  opacity: 0;
+}
+.welcome-steps h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+.welcome-steps p {
+  max-width: 28ch;
+  margin: 6px auto 0;
+  color: var(--fg-2);
+  font-size: 15px;
+}
+.welcome-facts-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 28px;
+  margin-top: 40px;
+  color: var(--fg-2);
+  font-size: 14px;
+}
+.welcome-facts-row li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.welcome-facts-row svg {
+  width: 16px;
+  height: 16px;
+  color: var(--success);
+}
+
+/* ---- Feature pictures ---------------------------------------------------------------------- */
+.welcome-mini {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--subtle);
+  font-size: 13px;
+}
+.welcome-mini .welcome-bar {
+  padding: 0;
+}
+.welcome-mini .welcome-method,
+.welcome-mini .welcome-url,
+.welcome-mini .welcome-send {
+  height: 32px;
+}
+.welcome-mini .welcome-checks {
+  background: var(--surface);
+}
+.welcome-rows {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.welcome-mini > .welcome-rows:first-child {
+  margin-top: 0;
+}
+.welcome-rows > div {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 12px;
+  padding: 7px 12px;
+  font-family: var(--font-mono);
+}
+.welcome-rows > div + div {
+  border-top: 1px solid var(--line);
+}
+.welcome-rows > div > span:first-child {
+  color: var(--fg-muted);
+}
+.welcome-mini-result {
+  margin-top: 12px;
+}
+.welcome-mini > .welcome-mini-result:first-child {
+  margin: 0 0 10px;
+}
+.welcome-envs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.welcome-envs span {
+  padding: 4px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg-2);
+  font-weight: 500;
+}
+.welcome-envs .is-on {
+  border-color: var(--brand-600);
+  background: var(--brand-50);
+  color: var(--brand-700);
+}
+.welcome-meter {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  margin: 4px 0 14px;
+}
+.welcome-meter span {
+  flex: 1;
+  border-radius: 3px;
+  background: var(--success);
+  transform-origin: left center;
+}
+.welcome-meter span.is-fail {
+  background: var(--danger);
+}
+
+/* ---- Table --------------------------------------------------------------------------------- */
+.welcome-table-wrap {
+  max-width: 880px;
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.welcome-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.welcome-table-wrap th,
+.welcome-table-wrap td {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.welcome-table-wrap thead th {
+  background: var(--subtle);
+  color: var(--fg-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.welcome-table-wrap tbody th[colspan] {
+  background: var(--subtle);
+  color: var(--brand-700);
+  font-size: 13px;
+  font-weight: 700;
+}
+.welcome-table-wrap tbody th[scope='row'] {
+  width: 34%;
+  font-weight: 600;
+}
+.welcome-table-wrap tbody td {
+  color: var(--fg-2);
+}
+.welcome-table-wrap tbody:last-of-type tr:last-child th,
+.welcome-table-wrap tbody:last-of-type tr:last-child td {
+  border-bottom: 0;
+}
+.welcome-table-wrap tbody tr {
+  transition: background-color var(--t-fast);
+}
+.welcome-table-wrap tbody tr:not(:has(th[colspan])):hover {
+  background: var(--subtle);
+}
+
+/* ---- Safety -------------------------------------------------------------------------------- */
+.welcome-note {
+  max-width: 880px;
+  margin: 24px auto 0;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--warning);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.welcome-note h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.welcome-note p {
+  margin-top: 6px;
+  color: var(--fg-2);
+  font-size: 15px;
+}
+
+/* ---- Questions ----------------------------------------------------------------------------- */
+.welcome-faq {
+  max-width: 780px;
+  margin: 0 auto;
+}
+.welcome-faq-item {
+  border-bottom: 1px solid var(--line);
+}
+.welcome-faq-item button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 18px 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--t-fast);
+}
+.welcome-faq-item button:hover,
+.welcome-faq-item.is-open button {
+  color: var(--brand-700);
+}
+/* A plus that becomes a minus: the upright bar folds away. */
+.welcome-faq-mark {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--fg-muted);
+}
+.welcome-faq-mark::before,
+.welcome-faq-mark::after {
+  content: '';
+  position: absolute;
+  border-radius: 1px;
+  background: currentColor;
+}
+.welcome-faq-mark::before {
+  left: 0;
+  right: 0;
+  top: 6px;
+  height: 2px;
+}
+.welcome-faq-mark::after {
+  top: 0;
+  bottom: 0;
+  left: 6px;
+  width: 2px;
+  transition: transform var(--t-base) var(--ease-out);
+}
+.welcome-faq-item.is-open .welcome-faq-mark::after {
+  transform: scaleY(0);
+}
+/* The answer slides open by animating its row from 0 to its natural height. */
+.welcome-faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.36s var(--ease-out),
+    visibility 0s 0.36s;
+}
+.welcome-faq-item.is-open .welcome-faq-panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.36s var(--ease-out),
+    visibility 0s;
+}
+.welcome-faq-panel > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.welcome-faq-panel p {
+  max-width: 66ch;
+  padding: 0 0 18px;
+  color: var(--fg-2);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity var(--t-base),
+    transform var(--t-base) var(--ease-out);
+}
+.welcome-faq-item.is-open .welcome-faq-panel p {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.1s;
+}
+
+/* ---- Banner and footer --------------------------------------------------------------------- */
+.welcome-banner {
+  padding: 56px 40px;
+  border-radius: var(--radius-xl);
+  background: var(--brand-600);
+  color: #fff;
+  text-align: center;
+}
+.welcome-banner p {
+  max-width: 52ch;
+  margin: 12px auto 0;
+  font-size: 17px;
+}
+.welcome-trial-facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+.welcome-trial-facts li {
+  padding: 4px 12px;
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.welcome-banner .welcome-cta {
+  margin-top: 28px;
+}
+.welcome-footer {
+  padding: 56px 0 32px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 14px;
+}
+.welcome-foot-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  gap: 40px;
+}
+.welcome-foot-grid p {
+  max-width: 38ch;
+  margin-top: 12px;
+  color: var(--fg-2);
+}
+.welcome-foot-grid h2 {
+  margin-bottom: 12px;
+  color: var(--fg-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.welcome-foot-grid li + li {
+  margin-top: 8px;
+}
+/* Footer links draw an underline from the left on hover. */
+.welcome-page .welcome-foot-grid li a {
+  position: relative;
+  display: inline-block;
+  color: var(--fg-2);
+  text-decoration: none;
+  transition: color var(--t-fast);
+}
+.welcome-foot-grid li a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--t-base) var(--ease-out);
+}
+.welcome-foot-grid li a:hover {
+  color: var(--fg);
+}
+.welcome-foot-grid li a:hover::after,
+.welcome-foot-grid li a:focus-visible::after {
+  transform: scaleX(1);
+}
+.welcome-legal {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--fg-muted);
+}
+
+/* ---- Smaller screens ----------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  .welcome-why {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .welcome-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .welcome-nav {
+    display: none;
+  }
+  .welcome-menu-button {
+    display: inline-grid;
+  }
+  /* The panel hangs under the header. Closed, it is invisible and cannot be focused; opening
+     drops it in, then its links follow one after another. */
+  .welcome-menu {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: calc(100vh - 64px);
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px 0 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow-lg);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      opacity var(--t-base),
+      transform var(--t-base) var(--ease-out),
+      visibility 0s linear var(--t-base);
+  }
+  .welcome-header[data-menu-open='true'] .welcome-menu {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .welcome-menu-nav a,
+  .welcome-menu-actions {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity var(--t-base) var(--ease-out) 0s,
+      transform var(--t-base) var(--ease-out) 0s,
+      background-color var(--t-fast),
+      color var(--t-fast);
+  }
+  .welcome-header[data-menu-open='true'] .welcome-menu-nav a,
+  .welcome-header[data-menu-open='true'] .welcome-menu-actions {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(var(--d, 0ms) + 40ms), calc(var(--d, 0ms) + 40ms), 0s, 0s;
+  }
+  .welcome-hero h1 {
+    font-size: 48px;
+  }
+  .welcome-window-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .welcome-side {
+    display: none;
+  }
+  .welcome-res-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .welcome-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .welcome-steps li:not(:last-child)::after {
+    display: none;
+  }
+  .welcome-foot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* On the narrowest phones there is no room for "Create account" next to the menu button. It is
+   the last item in the menu, and the first button in the page. */
+@media (max-width: 420px) {
+  .welcome-header-cta {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .welcome-wrap,
+  .welcome-stage {
+    padding: 0 16px;
+  }
+  .welcome-hero {
+    padding-top: 40px;
+  }
+  .welcome-hero h1 {
+    font-size: 38px;
+  }
+  .welcome-lead {
+    font-size: 17px;
+  }
+  .welcome-section {
+    padding: 56px 0;
+  }
+  .welcome-section-head h2,
+  .welcome-banner h2 {
+    font-size: 27px;
+  }
+  .welcome-why,
+  .welcome-feat {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .welcome-sign-in {
+    display: none;
+  }
+  .welcome-panel,
+  .welcome-banner {
+    padding: 32px 20px;
+  }
+  .welcome-cta .welcome-btn {
+    flex: 1 1 100%;
+  }
+  .welcome-foot-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .welcome-table-wrap th,
+  .welcome-table-wrap td {
+    padding: 12px 14px;
+  }
+  .welcome-table-wrap tbody th[scope='row'] {
+    width: 38%;
+  }
+  .welcome-pill {
+    font-size: 13px;
+  }
+}
+
+/* ---- Motion -------------------------------------------------------------------------------- */
+@keyframes welcome-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes welcome-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes welcome-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  70% {
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes welcome-press {
+  50% {
+    transform: scale(0.92);
+    background: var(--color-brand-solid-active);
+  }
+}
+@keyframes welcome-sweep {
+  0% {
+    opacity: 1;
+    transform: translateX(-100%);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(300%);
+  }
+}
+
+/* The hero plays once on load: text rises in order, the picture comes up, then the example
+   request is "sent": the button presses, a thin bar runs, and the answer and checks appear. */
+.welcome-pill {
+  animation: welcome-rise 0.6s var(--ease-out) 0.02s backwards;
+}
+.welcome-hero h1 {
+  animation: welcome-rise 0.7s var(--ease-out) 0.1s backwards;
+}
+.welcome-lead {
+  animation: welcome-rise 0.7s var(--ease-out) 0.22s backwards;
+}
+.welcome-hero .welcome-cta {
+  animation: welcome-rise 0.7s var(--ease-out) 0.34s backwards;
+}
+.welcome-fine {
+  animation: welcome-fade 0.6s ease 0.46s backwards;
+}
+.welcome-stage {
+  animation: welcome-rise 1s var(--ease-out) 0.4s backwards;
+}
+.welcome-hero .welcome-send {
+  animation: welcome-press 0.35s ease 1.3s;
+}
+.welcome-hero .welcome-sending {
+  animation: welcome-sweep 0.55s ease-in-out 1.38s both;
+}
+.welcome-hero .welcome-res-meta {
+  animation: welcome-fade 0.4s ease 1.95s backwards;
+}
+.welcome-hero .welcome-json {
+  animation: welcome-fade 0.5s ease 2.1s backwards;
+}
+.welcome-hero .welcome-checks > div {
+  animation: welcome-rise 0.45s var(--ease-out) var(--at, 2.4s) backwards;
+}
+.welcome-hero .welcome-checks > div:nth-child(2) {
+  --at: 2.75s;
+}
+.welcome-hero .welcome-checks > div:nth-child(3) {
+  --at: 3.1s;
+}
+.welcome-hero .welcome-checks .welcome-badge {
+  animation: welcome-pop 0.4s var(--ease-spring) calc(var(--at, 2.4s) + 0.2s) backwards;
+}
+
+/* Reveal on scroll. The element waits invisible, then rises when it comes into view. A small
+   delay (--d) staggers the items of a group. Transitions on the element itself (hover) are not
+   affected, because the arrival is an animation that ends. */
+.welcome-motion [data-reveal]:not([data-reveal='none']):not(.is-visible) {
+  opacity: 0;
+}
+.welcome-motion [data-reveal]:not([data-reveal='none']).is-visible {
+  animation: welcome-rise 0.8s var(--ease-out) var(--d, 0ms) backwards;
+}
+
+/* Migration steps: the circles pop in order, the line draws to the next one, and the last
+   circle turns into a tick when the line reaches it. */
+.welcome-steps li {
+  --step: calc(var(--i, 0) * 0.42s);
+}
+.welcome-step-dot {
+  transition:
+    opacity 0.4s ease var(--step),
+    transform 0.6s var(--ease-spring) var(--step),
+    background-color var(--t-base) calc(var(--step) + 0.9s);
+}
+.welcome-steps li::after {
+  transition: transform 0.5s var(--ease-out) calc(var(--step) + 0.3s);
+}
+.welcome-steps h3,
+.welcome-steps p {
+  transition:
+    opacity 0.5s ease calc(var(--step) + 0.15s),
+    transform 0.5s var(--ease-out) calc(var(--step) + 0.15s);
+}
+.welcome-step-num,
+.welcome-step-check {
+  transition:
+    opacity var(--t-base) ease calc(var(--step) + 1s),
+    transform 0.4s var(--ease-spring) calc(var(--step) + 1s);
+}
+.welcome-motion .welcome-steps:not(.is-visible) .welcome-step-dot {
+  opacity: 0;
+  transform: scale(0.5);
+}
+.welcome-motion .welcome-steps:not(.is-visible) li::after {
+  transform: scaleX(0);
+}
+.welcome-motion .welcome-steps:not(.is-visible) h3,
+.welcome-motion .welcome-steps:not(.is-visible) p {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.welcome-motion .welcome-steps.is-visible li:last-child .welcome-step-dot {
+  background: var(--brand-600);
+}
+.welcome-motion .welcome-steps.is-visible li:last-child .welcome-step-num {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.welcome-motion .welcome-steps.is-visible .welcome-step-check {
+  opacity: 1;
+  transform: none;
+}
+.welcome-motion .welcome-steps:not(.is-visible) .welcome-step-check {
+  transform: scale(0.4);
+}
+
+/* Feature pictures come alive when their card arrives. */
+.welcome-checks.is-sequenced > div,
+.welcome-rows.is-sequenced > div {
+  transition:
+    opacity 0.45s ease calc(0.3s + var(--r, 0) * 0.24s),
+    transform 0.45s var(--ease-out) calc(0.3s + var(--r, 0) * 0.24s);
+}
+.welcome-motion .welcome-mini:not(.is-visible) .is-sequenced > div {
+  opacity: 0;
+  transform: translateX(-12px);
+}
+.welcome-meter span {
+  transition: transform 0.5s var(--ease-out) calc(0.25s + var(--m, 0) * 0.14s);
+}
+.welcome-motion .welcome-mini:not(.is-visible) .welcome-meter span {
+  transform: scaleX(0);
+}
+.welcome-mini-result > * {
+  transition:
+    opacity 0.3s ease 0.8s,
+    transform 0.5s var(--ease-spring) 0.8s;
+}
+.welcome-motion .welcome-mini:not(.is-visible) .welcome-mini-result > * {
+  opacity: 0;
+  transform: scale(0.7);
+}
+
+/* The table's rows arrive one after another. */
+.welcome-table-wrap tbody tr {
+  transition:
+    opacity 0.5s ease calc(0.15s + var(--i, 0) * 45ms),
+    transform 0.5s var(--ease-out) calc(0.15s + var(--i, 0) * 45ms),
+    background-color var(--t-fast);
+}
+.welcome-motion .welcome-table-wrap:not(.is-visible) tbody tr {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+/* The trial limits pop in, one by one, with the banner. */
+.welcome-motion .welcome-banner:not(.is-visible) .welcome-trial-facts li {
+  opacity: 0;
+}
+.welcome-banner.is-visible .welcome-trial-facts li {
+  animation: welcome-pop 0.45s var(--ease-spring) calc(0.5s + var(--n, 0) * 0.1s) backwards;
+}
+.welcome-trial-facts li:nth-child(2) {
+  --n: 1;
+}
+.welcome-trial-facts li:nth-child(3) {
+  --n: 2;
+}
+
+/* A change of theme fades the colours for a moment instead of snapping. */
+.welcome-theme-fade,
+.welcome-theme-fade *,
+.welcome-theme-fade *::before,
+.welcome-theme-fade *::after {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease !important;
+}
+
+/* Visitors who ask for less motion get none: no animation, no transitions. */
+@media (prefers-reduced-motion: reduce) {
+  .welcome-page *,
+  .welcome-page *::before,
+  .welcome-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
