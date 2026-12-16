@@ -545,4 +545,21 @@
   option[data-method='OPTIONS'] {
     color: var(--color-method-options);
   }
+
+  /* The one-time demo notice (app/DemoNotice.tsx) slides up shortly after the page opens. With
+     reduced motion the animation is shortened to nothing by the rule in the base layer. */
+  .demo-notice {
+    animation: demo-notice-in 240ms ease-out 500ms both;
+  }
+}
+
+@keyframes demo-notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

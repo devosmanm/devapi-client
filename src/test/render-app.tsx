@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { vi } from 'vitest';
 import { appRoutes } from '../app/App';
+import { DEMO_NOTICE_KEY } from '../app/DemoNotice';
 import { AppProviders } from '../app/providers';
 
 export type MockReply = { status?: number; body?: unknown };
@@ -69,8 +70,12 @@ function forgetOpenTabs() {
   }
 }
 
-export function renderApp(route = '/', options: { keepTabs?: boolean } = {}) {
+export function renderApp(route = '/', options: { keepTabs?: boolean; demoNotice?: boolean } = {}) {
   if (!options.keepTabs) forgetOpenTabs();
+  // The one-time demo notice would sit over every screen, so tests start with it already dismissed
+  // unless they ask to see it.
+  // With `demoNotice: true` the storage is left as the test set it.
+  if (!options.demoNotice) window.localStorage.setItem(DEMO_NOTICE_KEY, '1');
   return render(
     <AppProviders>
       <RouterProvider router={createMemoryRouter(appRoutes, { initialEntries: [route] })} />

@@ -12,7 +12,7 @@ import { SettingsPage } from './SettingsPage';
 import { helpRoutes } from '../features/help';
 import { LandingPage } from '../features/landing';
 import { WelcomePage } from '../features/welcome';
-import { RouteTitle } from './RouteTitle';
+import { RootLayout } from './RootLayout';
 
 /**
  * Route table. It is plain data so the real app (browser router) and the tests (in-memory
@@ -20,8 +20,8 @@ import { RouteTitle } from './RouteTitle';
  */
 export const appRoutes: RouteObject[] = [
   {
-    // Sets the browser tab title from each route's `handle.title`.
-    element: <RouteTitle />,
+    // Sets the browser tab title from each route's `handle.title` and shows the demo notice.
+    element: <RootLayout />,
     children: [
       { path: '/', element: <LandingPage /> },
       // The light welcome page, kept for comparison. It is not linked from anywhere.

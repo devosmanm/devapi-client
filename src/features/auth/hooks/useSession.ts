@@ -8,9 +8,21 @@ import {
   registerAccount,
   renameWorkspaceName,
 } from '../api/auth.api';
+import { ApiError } from '../../../lib/api-client';
 import type { Credentials, SignInResult } from '../types';
 
 export const sessionQueryKey = ['auth', 'me'] as const;
+
+// A sleeping free-tier server answers late, or its front door answers 502, 503 or 504 while it
+// starts. Those are worth asking again; every other answer is real. Together the tries cover
+// about a minute, and the loader stays on screen meanwhile.
+const WAKE_RETRIES = 12;
+export const WAKE_RETRY_DELAY_MS = 4000;
+
+export function isServerWaking(error: unknown): boolean {
+  if (error instanceof TypeError) return true; // the connection itself failed
+  return error instanceof ApiError && [502, 503, 504].includes(error.status);
+}
 
 /** `refetchInterval` is for a page that waits for something to change elsewhere. */
 export function useSession(options: { refetchInterval?: number } = {}) {
@@ -18,6 +30,8 @@ export function useSession(options: { refetchInterval?: number } = {}) {
     queryKey: sessionQueryKey,
     queryFn: fetchCurrentSession,
     staleTime: 60_000,
+    retry: (failures, error) => failures < WAKE_RETRIES && isServerWaking(error),
+    retryDelay: WAKE_RETRY_DELAY_MS,
     ...(options.refetchInterval ? { refetchInterval: options.refetchInterval } : {}),
   });
 }

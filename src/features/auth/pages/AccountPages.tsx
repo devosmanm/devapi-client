@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, type RouteObject } from 'react-router-dom';
 import { passwordInputProps, ShowPassword } from '../../../components/ShowPassword';
 import { ApiError } from '../../../lib/api-client';
+import { StartupLoader } from '../../../components/StartupLoader';
 import { confirmEmail, requestPasswordReset, resetPassword } from '../api/auth.api';
 import { ResendConfirmation } from '../components/EmailConfirmation';
 import { sessionQueryKey, useSession, useSignOut } from '../hooks/useSession';
@@ -277,13 +278,7 @@ function CheckEmailPage() {
   const session = useSession({ refetchInterval: 5000 });
   const signOut = useSignOut();
 
-  if (session.isPending) {
-    return (
-      <p role="status" className="p-8 text-fg-secondary">
-        Loading…
-      </p>
-    );
-  }
+  if (session.isPending) return <StartupLoader />;
   if (!session.data) return <Navigate to="/login" replace />;
   if (!mustConfirmEmail(session.data)) return <Navigate to="/dashboard" replace />;
 

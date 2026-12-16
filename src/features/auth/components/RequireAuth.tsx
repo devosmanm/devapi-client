@@ -1,4 +1,5 @@
 import { Navigate, Outlet } from 'react-router-dom';
+import { StartupLoader } from '../../../components/StartupLoader';
 import { useSession } from '../hooks/useSession';
 import { mustConfirmEmail } from '../types';
 
@@ -6,12 +7,7 @@ import { mustConfirmEmail } from '../types';
 export function RequireAuth() {
   const { data, isPending, isError, refetch } = useSession();
 
-  if (isPending)
-    return (
-      <p role="status" className="p-8 text-fg-secondary">
-        Loading…
-      </p>
-    );
+  if (isPending) return <StartupLoader />;
 
   if (isError) {
     return (
@@ -32,11 +28,6 @@ export function RequireAuth() {
 /** Keeps signed-in users away from the login and register pages. */
 export function RedirectIfSignedIn() {
   const { data, isPending } = useSession();
-  if (isPending)
-    return (
-      <p role="status" className="p-8 text-fg-secondary">
-        Loading…
-      </p>
-    );
+  if (isPending) return <StartupLoader />;
   return data ? <Navigate to="/dashboard" replace /> : <Outlet />;
 }
